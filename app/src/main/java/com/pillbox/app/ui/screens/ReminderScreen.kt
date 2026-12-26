@@ -149,6 +149,14 @@ fun ReminderScreen(
             }
 
             val dose = state.dose
+            if (dose != null && state.showProfileLabel && state.profileName.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                com.pillbox.app.ui.components.PillTag(
+                    text = "For ${state.profileName}",
+                    containerColor = Color.White.copy(alpha = 0.1f),
+                    contentColor = BrandColors.ReminderMuted
+                )
+            }
             if (dose == null) {
                 Spacer(Modifier.weight(0.5f))
                 ReminderCapsule(size = 108.dp)

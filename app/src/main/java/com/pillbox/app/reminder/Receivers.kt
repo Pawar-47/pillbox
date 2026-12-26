@@ -25,7 +25,8 @@ class ReminderAlertReceiver : BroadcastReceiver() {
                 if (dose.status != DoseStatus.PENDING && dose.status != DoseStatus.SNOOZED) return@launch
                 val now = clock.nowMillis()
                 entryPoint.scheduledDoseDao().updateLastNotified(key, now)
-                entryPoint.reminderNotifier().showReminder(dose.copy(lastNotifiedAt = now), config)
+                val profileName = entryPoint.profileDao().getById(dose.profileId)?.name
+                entryPoint.reminderNotifier().showReminder(dose.copy(lastNotifiedAt = now), config, profileName)
                 // Roll the 7-day alarm window forward as each reminder fires, even if periodic
                 // WorkManager maintenance is being deferred by the system.
                 entryPoint.reconciler().reconcile()

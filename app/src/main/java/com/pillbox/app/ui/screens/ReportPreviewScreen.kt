@@ -177,7 +177,7 @@ fun ReportPreviewScreen(
                             }
                         }
                     } else {
-                        items(report.events.take(25), key = { "${it.timestamp}-${it.medicationName}-${it.statusLabel}" }) { event ->
+                        items(report.events.take(25)) { event ->
                             PillboxCard(
                                 shape = com.pillbox.app.ui.theme.PillboxShapes.optionCard,
                                 contentPadding = PaddingValues(12.dp)

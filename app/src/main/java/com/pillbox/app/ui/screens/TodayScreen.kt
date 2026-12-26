@@ -375,6 +375,45 @@ fun TodayScreen(
             }
         }
 
+        // Real-mode reminder-health cue when Android permissions/access need attention.
+        if (!state.loading && !state.demoMode && !healthy) {
+            item(key = "health_banner") {
+                val issue = when {
+                    !reminderConfig.remindersEnabled -> "Medication reminders are turned off."
+                    !systemStatus.notificationsEnabled || !systemStatus.channelEnabled -> "Notifications are turned off for Pillbox in Android settings."
+                    !systemStatus.exactAlarmAllowed -> "Exact alarm access is off, so timing may be delayed while the phone is idle."
+                    else -> "Open Reminder health to check reminder delivery."
+                }
+                PillboxCard(
+                    shape = PillboxShapes.cardSmall,
+                    containerColor = colors.warningContainer,
+                    borderColor = colors.warning.copy(alpha = 0.25f),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    onClick = onOpenReminderHealth
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Warning, contentDescription = null, tint = colors.warningText, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Reminders need attention",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp),
+                                color = colors.warningText
+                            )
+                            Text(
+                                issue,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.warningText.copy(alpha = 0.9f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        ChevronArrow(tint = colors.warningText)
+                    }
+                }
+            }
+        }
+
         // Low stock cue
         if (state.lowStockMeds.isNotEmpty()) {
             item(key = "low_stock") {

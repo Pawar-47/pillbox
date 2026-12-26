@@ -82,6 +82,21 @@ class DoseRulesTest {
     }
 
     @Test
+    fun asNeededLogsAreExcludedFromScheduledAdherence() {
+        val scheduled = dose(1, DoseStatus.TAKEN)
+        val prn = dose(2, DoseStatus.TAKEN).copy(occurrenceKey = "prn:1:123456")
+        val summary = AdherenceCalculator.summarize(listOf(scheduled, prn))
+        assertEquals(1, summary.takenTotal)
+        assertEquals(1, summary.resolved)
+        assertEquals(100, summary.adherencePercent)
+        val perDay = AdherenceCalculator.perDay(listOf(scheduled, prn))
+        assertEquals(1, perDay.values.sumOf { it.summary.takenTotal })
+        val prnOnly = AdherenceCalculator.summarize(listOf(prn))
+        assertNull(prnOnly.adherencePercent)
+        assertEquals(0, prnOnly.resolved)
+    }
+
+    @Test
     fun demoMonthNumbersProduce93Percent() {
         // 24 historical taken + 3 taken today, 2 missed, 1 pending today.
         val doses = ArrayList<ScheduledDoseEntity>()

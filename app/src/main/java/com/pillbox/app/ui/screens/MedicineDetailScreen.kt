@@ -435,6 +435,53 @@ fun MedicineDetailScreen(
                                             height = 48.dp
                                         )
                                     }
+                                    if (state.stockHistory.isNotEmpty()) {
+                                        Spacer(Modifier.height(12.dp))
+                                        HorizontalDivider(color = colors.divider)
+                                        Spacer(Modifier.height(10.dp))
+                                        Text(
+                                            "Recent stock movements",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = colors.textSecondary
+                                        )
+                                        Spacer(Modifier.height(4.dp))
+                                        state.stockHistory.take(6).forEach { tx ->
+                                            val signed = (if (tx.delta > 0.0) "+" else "") +
+                                                com.pillbox.app.domain.model.formatNumber(tx.delta) + " " +
+                                                com.pillbox.app.domain.model.pluralizeUnit(kotlin.math.abs(tx.delta), tx.unit)
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 5.dp),
+                                                verticalAlignment = Alignment.Top
+                                            ) {
+                                                Column(Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = tx.type.label + if (!tx.note.isNullOrBlank()) " · ${tx.note}" else "",
+                                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.sp),
+                                                        color = colors.textPrimary
+                                                    )
+                                                    Text(
+                                                        text = com.pillbox.app.util.formatDateTime(tx.timestamp),
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                                        color = colors.textTertiary
+                                                    )
+                                                }
+                                                Column(horizontalAlignment = Alignment.End) {
+                                                    Text(
+                                                        text = signed,
+                                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+                                                        color = if (tx.delta > 0.0) colors.primary else colors.textSecondary
+                                                    )
+                                                    Text(
+                                                        text = "Balance ${formatQuantityWithUnit(tx.balanceAfter, tx.unit)}",
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                                        color = colors.textTertiary
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }

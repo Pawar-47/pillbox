@@ -28,7 +28,9 @@ import javax.inject.Inject
 data class ReminderUiState(
     val loading: Boolean = true,
     val dose: ScheduledDoseEntity? = null,
-    val demoMode: Boolean = false
+    val demoMode: Boolean = false,
+    val profileName: String = "",
+    val showProfileLabel: Boolean = false
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,8 +54,23 @@ class ReminderViewModel @Inject constructor(
         }
     }
 
-    val uiState: StateFlow<ReminderUiState> = combine(doseFlow, prefs.preferences) { dose, prefsValue ->
-        ReminderUiState(loading = false, dose = dose, demoMode = prefsValue.demoMode)
+    private val profileForDoseFlow: Flow<com.pillbox.app.data.local.FamilyProfileEntity?> =
+        doseFlow.flatMapLatest { dose ->
+            if (dose == null) flowOf(null) else repository.observeProfile(dose.profileId)
+        }
+
+    val uiState: StateFlow<ReminderUiState> = combine(
+        doseFlow,
+        profileForDoseFlow,
+        prefs.preferences
+    ) { dose, profile, prefsValue ->
+        ReminderUiState(
+            loading = false,
+            dose = dose,
+            demoMode = prefsValue.demoMode,
+            profileName = profile?.name.orEmpty(),
+            showProfileLabel = profile != null && profile.id != prefsValue.activeProfileId
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReminderUiState())
 
     /** Emits after an action has been recorded so the screen can close or show the next dose. */

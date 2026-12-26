@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pillbox.app.data.PillboxRepository
+import com.pillbox.app.data.local.InventoryTransactionEntity
 import com.pillbox.app.data.local.ScheduledDoseEntity
 import com.pillbox.app.data.preferences.AppPreferencesRepository
 import com.pillbox.app.domain.InventoryEstimator
@@ -26,6 +27,7 @@ data class MedicineDetailUiState(
     val nextDose: ScheduledDoseEntity? = null,
     val unresolvedCount: Int = 0,
     val daysRemaining: Int? = null,
+    val stockHistory: List<InventoryTransactionEntity> = emptyList(),
     val demoMode: Boolean = false
 )
 
@@ -45,8 +47,9 @@ class MedicineDetailViewModel @Inject constructor(
         repository.observeMedication(medId),
         repository.observeRecentDosesForMedication(medId, 12),
         repository.observeUnresolvedForMedication(medId),
-        prefs.preferences
-    ) { bundle, recent, unresolved, prefsValue ->
+        prefs.preferences,
+        repository.observeInventoryTransactions(medId, 12)
+    ) { bundle, recent, unresolved, prefsValue, stockHistory ->
         if (bundle == null) {
             MedicineDetailUiState(loading = false, demoMode = prefsValue.demoMode)
         } else {
@@ -67,6 +70,7 @@ class MedicineDetailViewModel @Inject constructor(
                 nextDose = unresolved.minByOrNull { it.scheduledAt },
                 unresolvedCount = unresolved.size,
                 daysRemaining = days,
+                stockHistory = stockHistory,
                 demoMode = prefsValue.demoMode
             )
         }

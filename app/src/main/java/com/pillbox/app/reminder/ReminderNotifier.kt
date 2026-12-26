@@ -40,7 +40,7 @@ class ReminderNotifier @Inject constructor(
         manager.createNotificationChannel(channel)
     }
 
-    fun showReminder(dose: ScheduledDoseEntity, config: ReminderConfigurationEntity) {
+    fun showReminder(dose: ScheduledDoseEntity, config: ReminderConfigurationEntity, profileName: String? = null) {
         createChannel()
         val title = listOf(dose.medicationName, dose.strengthLabel).filter { it.isNotBlank() }.joinToString(" ")
         val details = listOf(
@@ -74,12 +74,14 @@ class ReminderNotifier @Inject constructor(
             )
         }
 
+        val profileLine = profileName?.takeIf { it.isNotBlank() }?.let { "For $it\n" }.orEmpty()
         val notification = NotificationCompat.Builder(context, ReminderContract.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF0D7A5F.toInt())
             .setContentTitle(title)
             .setContentText(details)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$details\nScheduled for ${formatTime(dose.scheduledMinute)}"))
+            .setSubText(profileName?.takeIf { it.isNotBlank() }?.let { "For $it" })
+            .setStyle(NotificationCompat.BigTextStyle().bigText("${profileLine}$details\nScheduled for ${formatTime(dose.scheduledMinute)}"))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)

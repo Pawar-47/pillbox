@@ -2,6 +2,7 @@ package com.pillbox.app.reminder
 
 import android.content.Context
 import com.pillbox.app.data.PillboxRepository
+import com.pillbox.app.data.local.ProfileDao
 import com.pillbox.app.data.local.ReminderConfigDao
 import com.pillbox.app.data.local.ScheduledDoseDao
 import com.pillbox.app.data.preferences.AppPreferencesRepository
@@ -21,6 +22,7 @@ interface ReminderEntryPoint {
     fun clock(): AppClock
     fun scheduledDoseDao(): ScheduledDoseDao
     fun reminderConfigDao(): ReminderConfigDao
+    fun profileDao(): ProfileDao
     fun appPreferences(): AppPreferencesRepository
 }
 
