@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,3 +56,19 @@ jobs:
           name: unit-test-report
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
+
+      - name: Publish installable debug APK to GitHub Releases
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk pillbox-1.0.0-debug.apk
+          if gh release view v1.0.0-debug >/dev/null 2>&1; then
+            gh release upload v1.0.0-debug pillbox-1.0.0-debug.apk --clobber
+          else
+            gh release create v1.0.0-debug pillbox-1.0.0-debug.apk \
+              --target "$GITHUB_SHA" \
+              --title "Pillbox 1.0.0 (debug APK)" \
+              --notes "Automated debug-signed build of Pillbox from the main branch. Installable directly on Android 8.0+ (API 26+). Grant notifications and (optionally) exact alarms from Reminder health to receive reminders. Source and docs: https://github.com/Pawar-47/pillbox" \
+              --prerelease
+          fi

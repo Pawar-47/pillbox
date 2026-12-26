@@ -120,13 +120,13 @@ fun TodayScreen(
     var skipReason by remember { mutableStateOf("") }
     SystemBarsIcons(darkIcons = !colors.isDark)
 
-    val healthy = when {
-        state.demoMode -> true
-        !reminderConfig.remindersEnabled -> false
-        !systemStatus.notificationsEnabled || !systemStatus.channelEnabled -> false
-        !systemStatus.exactAlarmAllowed -> false
-        else -> true
-    }
+    // A missing exact-alarm grant still delivers reminders (inexact fallback), so it turns the
+    // health dot amber but does not keep a banner on Today. Blocked notifications or reminders
+    // switched off do warrant the visible banner.
+    val criticalHealthy = state.demoMode || (
+        reminderConfig.remindersEnabled && systemStatus.notificationsEnabled && systemStatus.channelEnabled
+        )
+    val healthy = criticalHealthy && (state.demoMode || systemStatus.exactAlarmAllowed)
     val healthColor = when {
         state.demoMode -> colors.primary
         healthy -> colors.primary
@@ -376,7 +376,7 @@ fun TodayScreen(
         }
 
         // Real-mode reminder-health cue when Android permissions/access need attention.
-        if (!state.loading && !state.demoMode && !healthy) {
+        if (!state.loading && !state.demoMode && !criticalHealthy) {
             item(key = "health_banner") {
                 val issue = when {
                     !reminderConfig.remindersEnabled -> "Medication reminders are turned off."
