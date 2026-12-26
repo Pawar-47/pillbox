@@ -149,7 +149,9 @@ private fun PillboxRoot(
     val profileReady = !prefs.onboardingComplete || activeProfile != null
     // Derived synchronously from the profile and session state so protected content is never
     // composed for even one frame before the PIN screen.
-    val lockedNow = prefs.onboardingComplete && activeProfile?.hasPin == true && activeProfile?.id !in unlockedIds
+    val lockedNow = prefs.onboardingComplete && activeProfile?.let { profile ->
+        profile.hasPin && profile.id !in unlockedIds
+    } == true
 
     // When data is erased or demo is exited, onboardingComplete becomes false: return to Welcome.
     LaunchedEffect(prefs.onboardingComplete) {
