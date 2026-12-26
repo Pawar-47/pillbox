@@ -72,7 +72,7 @@ class AppViewModel @Inject constructor(
     val reminderConfig: StateFlow<ReminderConfigurationEntity> = repository.reminderConfig
         .stateIn(viewModelScope, SharingStarted.Eagerly, ReminderConfigurationEntity())
 
-    private val unlockedProfileIds = session.unlockedProfileIds
+    val unlockedProfileIds: StateFlow<Set<Long>> = session.unlockedProfileIds
 
     val isLocked: StateFlow<Boolean> = combine(
         preferences, activeProfile, unlockedProfileIds

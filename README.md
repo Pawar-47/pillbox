@@ -9,7 +9,7 @@ The visual language follows the ten-panel Pillbox mock-up (emerald + mint calm p
 ## What is implemented
 
 ### Daily dashboard (Today)
-- Profile selector chip with clearly labelled **Demo** tag in the demo environment and a reminder-health indicator dot.
+- Profile selector chip with clearly labelled **Demo** tag in the demo environment and a reminder-health indicator dot. In real mode an amber **Reminders need attention** card appears whenever notifications, the reminder channel, the global reminder switch or exact-alarm access needs action, and opens Reminder health.
 - Selected-date heading, weekly date strip (previous/next week, today shortcut, dose dots, TalkBack descriptions).
 - Progress ring with **taken / remaining / overdue** counts derived from real scheduled occurrences.
 - Next-dose card (or "all doses taken" state) that opens the dark reminder / confirmation screen.
@@ -38,7 +38,7 @@ Saving a change rebuilds only unresolved **future** occurrences. Past and resolv
 - Mock-up hero + status pill + summary card (Schedule, Instruction, Stock with days remaining).
 - Pause/Resume, Edit, More menu, Archive/Restore, Edit schedule.
 - Prescribed dose, form, strength, next dose, start/end dates.
-- Inventory card with Add stock / Correct / Discard (each writes a transaction).
+- Inventory card with Add stock / Correct / Discard (each writes a transaction) and a **Recent stock movements** refill history.
 - As-needed medicines have **Log an as-needed dose now**.
 - Recent history with corrected/taken/missed/skipped tags and link to full History.
 - Standalone **Schedule** screen (radio list, time rows with − / +, date pickers, Save) matching the mock-up panel.
@@ -49,7 +49,7 @@ Saving a change rebuilds only unresolved **future** occurrences. Past and resolv
 
 ### Family profiles
 - Separate medicines, schedules, occurrences, history, inventory, reports and settings per profile.
-- Add member, edit member, archive profile (records retained; at least one profile must remain), switch profile, optional 4-digit PIN (PBKDF2 hash; required when switching and on app restart).
+- Add member, edit member, archive profile (records retained; at least one profile must remain), switch profile, optional 4-digit PIN (PBKDF2 hash; required when switching and on app restart). While a protected profile is locked, the PIN screen replaces the app content entirely so medication details are not shown before unlocking.
 - Active profile is shown on Today, Medicines, History and profile pages.
 
 ### History
@@ -65,7 +65,7 @@ Saving a change rebuilds only unresolved **future** occurrences. Past and resolv
 ### Reminder engine & Reminder health
 - `AlarmManager` reminders with one deterministic `PendingIntent` per occurrence (stable occurrence key), so repeated reconciliation replaces the same alarm and never duplicates it.
 - Uses `setExactAndAllowWhileIdle` when exact-alarm access is granted; otherwise falls back to `setAndAllowWhileIdle` and says so in Reminder health.
-- Notifications with **Taken / Snooze N min / Skip** actions, private lock-screen visibility and a high-importance channel. Tapping opens the dark reminder screen for that dose.
+- Notifications with **Taken / Snooze N min / Skip** actions, private lock-screen visibility, the profile name for cross-profile reminders and a high-importance channel. Tapping opens the dark reminder screen for that dose; if it belongs to another family member the screen shows a **For <name>** tag.
 - Idempotent reconciliation after reboot, app update, time / time-zone change, exact-alarm permission change, app start, schedule edits, pause/resume, and every 6 hours through WorkManager. WorkManager is only deferrable maintenance, never the reminder timer.
 - Missed doses are derived after the configurable overdue window; doses confirmed after the 60-minute on-time grace period are recorded as taken late; snoozing extends the same occurrence.
 - **Reminder health** screen shows notification permission, channel, exact-alarm access, battery optimization, reboot/clock-change recovery, next scheduled reminder, last reconciliation time, alarm mode, scheduled alarm count and honest Android limitations, with direct routes to the matching system settings. Notification permission is requested in context, never on first launch.

@@ -76,7 +76,6 @@ fun PillboxApp(
 ) {
     val appViewModel: AppViewModel = hiltViewModel()
     val prefsNullable by appViewModel.preferences.collectAsState()
-    val locked by appViewModel.isLocked.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
     val prefs = prefsNullable
@@ -124,7 +123,6 @@ fun PillboxApp(
         } else {
             PillboxRoot(
                 prefs = prefs,
-                locked = locked,
                 appViewModel = appViewModel,
                 snackbarHostState = snackbarHostState,
                 openReminderKey = openReminderKey,
@@ -137,7 +135,6 @@ fun PillboxApp(
 @Composable
 private fun PillboxRoot(
     prefs: AppPreferences,
-    locked: Boolean,
     appViewModel: AppViewModel,
     snackbarHostState: SnackbarHostState,
     openReminderKey: String?,
@@ -147,6 +144,12 @@ private fun PillboxRoot(
     val navController = rememberNavController()
     val startDestination = remember { if (prefs.onboardingComplete) "today" else "welcome" }
     var wasOnboarded by remember { mutableStateOf(prefs.onboardingComplete) }
+    val activeProfile by appViewModel.activeProfile.collectAsState()
+    val unlockedIds by appViewModel.unlockedProfileIds.collectAsState()
+    val profileReady = !prefs.onboardingComplete || activeProfile != null
+    // Derived synchronously from the profile and session state so protected content is never
+    // composed for even one frame before the PIN screen.
+    val lockedNow = prefs.onboardingComplete && activeProfile?.hasPin == true && activeProfile?.id !in unlockedIds
 
     // When data is erased or demo is exited, onboardingComplete becomes false: return to Welcome.
     LaunchedEffect(prefs.onboardingComplete) {
@@ -160,12 +163,31 @@ private fun PillboxRoot(
     }
 
     // Notification taps (cold start or onNewIntent) open the dark reminder screen for that dose.
-    LaunchedEffect(openReminderKey, prefs.onboardingComplete) {
+    // While a PIN-protected profile is locked, wait: the NavHost is composed after unlocking.
+    LaunchedEffect(openReminderKey, prefs.onboardingComplete, lockedNow, profileReady) {
         val key = openReminderKey
-        if (!key.isNullOrBlank() && prefs.onboardingComplete) {
+        if (!key.isNullOrBlank() && prefs.onboardingComplete && !lockedNow && profileReady) {
             navController.navigate("reminder?key=${Uri.encode(key)}") { launchSingleTop = true }
             onConsumeOpenReminder()
         }
+    }
+
+    if (!profileReady) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.bg),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = colors.primary)
+        }
+        return
+    }
+
+    // A protected active profile never reveals medication content before its PIN is entered.
+    if (lockedNow) {
+        ProfileLockScreen(appViewModel = appViewModel)
+        return
     }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -349,16 +371,6 @@ private fun PillboxRoot(
                 composable("backup") {
                     BackupScreen(onBack = { navController.popBackStack() })
                 }
-            }
-        }
-
-        if (locked && prefs.onboardingComplete) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(colors.bg)
-            ) {
-                ProfileLockScreen(appViewModel = appViewModel)
             }
         }
     }
