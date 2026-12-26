@@ -26,7 +26,16 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Unit tests and debug build
-        run: ./gradlew assembleDebug testDebugUnitTest --stacktrace
+        shell: bash
+        run: |
+          set +e
+          ./gradlew assembleDebug testDebugUnitTest --stacktrace --console=plain > build.log 2>&1
+          status=$?
+          echo "----- compiler errors and failures -----"
+          grep -nE "^e: |error:|FAILED|Compilation error|Caused by:" build.log | head -n 160 || true
+          echo "----- end of gradle output -----"
+          tail -n 25 build.log || true
+          exit $status
 
       - name: Upload debug APK
         if: always()
