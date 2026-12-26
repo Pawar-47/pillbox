@@ -670,9 +670,14 @@ class PillboxRepository @Inject constructor(
             )
         }
         val restored = restoreStockForDose(dose, now, "Dose undone")
-        scheduledDoseDao.update(
-            dose.copy(status = DoseStatus.PENDING, recordedAt = null, snoozeUntil = null, corrected = false, lastNotifiedAt = null)
-        )
+        if (dose.occurrenceKey.startsWith("prn:")) {
+            // As-needed logs have no scheduled occurrence to return to; undo removes the log entry.
+            scheduledDoseDao.deleteByKey(occurrenceKey)
+        } else {
+            scheduledDoseDao.update(
+                dose.copy(status = DoseStatus.PENDING, recordedAt = null, snoozeUntil = null, corrected = false, lastNotifiedAt = null)
+            )
+        }
         doseEventDao.insert(
             DoseEventEntity(
                 occurrenceKey = occurrenceKey,

@@ -791,26 +791,33 @@ private fun DoseRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .height(38.dp)
+                            .height(48.dp)
                             .clip(PillboxShapes.pill)
-                            .background(if (isOverdue) colors.warningContainer else colors.surfaceMint)
-                            .clickable(role = Role.Button, onClick = onTake)
-                            .padding(horizontal = 16.dp),
+                            .clickable(role = Role.Button, onClick = onTake),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "Take",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp
-                            ),
-                            color = if (isOverdue) colors.warningText else colors.primary
-                        )
+                        Box(
+                            modifier = Modifier
+                                .height(38.dp)
+                                .clip(PillboxShapes.pill)
+                                .background(if (isOverdue) colors.warningContainer else colors.surfaceMint)
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Take",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 13.sp
+                                ),
+                                color = if (isOverdue) colors.warningText else colors.primary
+                            )
+                        }
                     }
                     Box {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .clickable(role = Role.Button, onClick = { menuOpen = true })
                                 .semantics { contentDescription = "More actions for ${dose.medicationName}" },
@@ -855,7 +862,9 @@ private fun WeekStrip(
     onNextWeek: () -> Unit
 ) {
     val colors = PillboxDesign.colors
-    val doseDays = remember(weekDoses) { weekDoses.map { it.scheduledEpochDay }.toSet() }
+    val doseDays = remember(weekDoses) {
+        weekDoses.filterNot { it.occurrenceKey.startsWith("prn:") }.map { it.scheduledEpochDay }.toSet()
+    }
     PillboxCard(
         shape = PillboxShapes.cardSmall,
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)

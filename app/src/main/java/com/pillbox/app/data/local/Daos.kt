@@ -162,6 +162,9 @@ interface ScheduledDoseDao {
     @Query("UPDATE scheduled_doses SET lastNotifiedAt = :timestamp WHERE occurrenceKey = :key")
     suspend fun updateLastNotified(key: String, timestamp: Long)
 
+    @Query("DELETE FROM scheduled_doses WHERE occurrenceKey = :key")
+    suspend fun deleteByKey(key: String)
+
     @Query("DELETE FROM scheduled_doses WHERE medicationId = :medicationId AND status IN (:statuses) AND scheduledAt >= :fromMillis")
     suspend fun deleteFutureUnresolved(medicationId: Long, statuses: List<DoseStatus>, fromMillis: Long): Int
 

@@ -44,6 +44,9 @@ object DoseRules {
 
 object AdherenceCalculator {
 
+    /** As-needed (PRN) logs are kept in history but are not part of scheduled-dose adherence. */
+    fun isAsNeeded(dose: ScheduledDoseEntity): Boolean = dose.occurrenceKey.startsWith("prn:")
+
     fun summarize(doses: List<ScheduledDoseEntity>): AdherenceSummary {
         var onTime = 0
         var late = 0
@@ -51,6 +54,7 @@ object AdherenceCalculator {
         var missed = 0
         var pending = 0
         for (dose in doses) {
+            if (isAsNeeded(dose)) continue
             when (dose.status) {
                 DoseStatus.TAKEN -> onTime++
                 DoseStatus.TAKEN_LATE -> late++
@@ -63,7 +67,7 @@ object AdherenceCalculator {
     }
 
     fun perDay(doses: List<ScheduledDoseEntity>): Map<Long, DayAdherence> {
-        val grouped = doses.groupBy { it.scheduledEpochDay }
+        val grouped = doses.filterNot { isAsNeeded(it) }.groupBy { it.scheduledEpochDay }
         return grouped.mapValues { (day, list) ->
             val summary = summarize(list)
             DayAdherence(

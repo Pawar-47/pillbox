@@ -75,6 +75,10 @@ class ReminderReconciler @Inject constructor(
             val exactAllowed = canScheduleExactAlarms()
             val unresolved = scheduledDoseDao.getAllUnresolved(PillboxRepository.UNRESOLVED)
             val cooldownMillis = 15 * 60_000L
+            // Only the next 7 days are materialised as system alarms, keeping the app far below
+            // Android's concurrent exact-alarm limit. The window rolls forward on every alarm,
+            // periodic WorkManager pass, app start and data change.
+            val scheduleHorizon = now + 7L * 24L * 60L * 60L * 1000L
             var count = 0
             for (dose in unresolved) {
                 if (dose.medicationId <= 0L) continue
@@ -82,6 +86,7 @@ class ReminderReconciler @Inject constructor(
                     dose.status == DoseStatus.SNOOZED && dose.snoozeUntil != null -> dose.snoozeUntil
                     else -> dose.scheduledAt
                 }
+                if (dueAt > scheduleHorizon) continue
                 val triggerAt = if (dueAt > now) {
                     dueAt
                 } else {

@@ -456,7 +456,7 @@ private fun TimeRow(
             .clip(PillboxShapes.optionCard)
             .background(colors.surface)
             .border(1.dp, colors.outline, PillboxShapes.optionCard)
-            .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -489,19 +489,26 @@ fun RoundMiniButton(
     val colors = PillboxDesign.colors
     Box(
         modifier = modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .background(if (enabled) colors.surfaceAlt else colors.surfaceAlt.copy(alpha = 0.5f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (enabled) colors.textPrimary else colors.textTertiary,
-            modifier = Modifier.size(20.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(if (enabled) colors.surfaceAlt else colors.surfaceAlt.copy(alpha = 0.5f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (enabled) colors.textPrimary else colors.textTertiary,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 

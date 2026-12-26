@@ -149,15 +149,17 @@ class TodayViewModel @Inject constructor(
         val now = bundle.now
         val selected = bundle.selectedDate
         val isToday = selected == bundle.today
-        val summary = AdherenceCalculator.summarize(bundle.dayDoses)
-        val unresolved = bundle.dayDoses.filter { it.isUnresolved }
+        // As-needed logs appear in History and the medicine page, not in the scheduled timeline.
+        val scheduledDoses = bundle.dayDoses.filterNot { it.occurrenceKey.startsWith("prn:") }
+        val summary = AdherenceCalculator.summarize(scheduledDoses)
+        val unresolved = scheduledDoses.filter { it.isUnresolved }
         val overdue = when {
             isToday -> unresolved.filter { DoseRules.isOverdue(it, now) }
             selected.isBefore(bundle.today) -> unresolved
             else -> emptyList()
         }
         val overdueKeys = overdue.map { it.occurrenceKey }.toSet()
-        val regularDoses = bundle.dayDoses.filter { it.occurrenceKey !in overdueKeys }
+        val regularDoses = scheduledDoses.filter { it.occurrenceKey !in overdueKeys }
 
         val nextDose = if (isToday) {
             val futureOrSnoozed = unresolved
@@ -184,10 +186,10 @@ class TodayViewModel @Inject constructor(
             today = bundle.today,
             selectedDate = selected,
             weekDates = bundle.weekDates,
-            dayDoses = bundle.dayDoses,
+            dayDoses = scheduledDoses,
             weekDoses = bundle.weekDoses,
             takenCount = summary.takenTotal,
-            totalCount = bundle.dayDoses.size,
+            totalCount = scheduledDoses.size,
             remainingCount = summary.pending,
             notTakenCount = summary.notTaken,
             overdue = overdue,
@@ -196,7 +198,7 @@ class TodayViewModel @Inject constructor(
             prnMeds = bundle.prnMeds,
             lowStockMeds = bundle.lowStockMeds,
             selectedIsToday = isToday,
-            todaysTotalForProgress = bundle.dayDoses.size
+            todaysTotalForProgress = scheduledDoses.size
         )
     }
 

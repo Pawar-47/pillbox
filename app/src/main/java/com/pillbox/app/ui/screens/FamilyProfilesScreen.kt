@@ -278,7 +278,7 @@ private fun ProfileCard(
             }
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(role = Role.Button, onClick = onEdit)
                     .semantics { contentDescription = "Edit ${profile.name}" },

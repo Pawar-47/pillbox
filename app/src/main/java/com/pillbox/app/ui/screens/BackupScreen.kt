@@ -239,7 +239,7 @@ private fun PassphraseDialog(
     PillboxDialog(
         title = title,
         confirmLabel = confirmLabel,
-        confirmEnabled = lengthOk && matchOk,
+        confirmEnabled = lengthOk,
         onConfirm = {
             if (!lengthOk) return@PillboxDialog
             if (requireConfirm && confirmation != passphrase) {

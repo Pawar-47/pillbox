@@ -26,6 +26,9 @@ class ReminderAlertReceiver : BroadcastReceiver() {
                 val now = clock.nowMillis()
                 entryPoint.scheduledDoseDao().updateLastNotified(key, now)
                 entryPoint.reminderNotifier().showReminder(dose.copy(lastNotifiedAt = now), config)
+                // Roll the 7-day alarm window forward as each reminder fires, even if periodic
+                // WorkManager maintenance is being deferred by the system.
+                entryPoint.reconciler().reconcile()
             } catch (_: Exception) {
                 // Never crash a broadcast receiver because of a transient data problem.
             } finally {
