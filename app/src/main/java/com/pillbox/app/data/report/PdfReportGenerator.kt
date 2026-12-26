@@ -167,7 +167,7 @@ object PdfReportGenerator {
             y += spacingAfter
         }
 
-        private fun drawPatientAndSummary() {
+        fun drawPatientAndSummary() {
             sectionTitle("Patient & reporting period")
             textBlock("Patient / profile: ${report.profileName}", size = 11f, bold = true)
             textBlock("Reporting period: ${formatDateLong(report.fromDate)} – ${formatDateLong(report.toDate)} (${report.periodDays} days)")
@@ -221,7 +221,7 @@ object PdfReportGenerator {
             y += 96f
         }
 
-        private fun drawMedications() {
+        fun drawMedications() {
             sectionTitle("Medications (${report.medications.size})")
             if (report.medications.isEmpty()) {
                 textBlock("No medications recorded for this profile.", color = COLOR_SECONDARY)
@@ -239,7 +239,7 @@ object PdfReportGenerator {
             y += 2f
         }
 
-        private fun drawInventory() {
+        fun drawInventory() {
             if (report.inventory.isEmpty()) return
             sectionTitle("Inventory / refill summary")
             for (item in report.inventory) {
@@ -251,7 +251,7 @@ object PdfReportGenerator {
             y += 2f
         }
 
-        private fun drawEvents() {
+        fun drawEvents() {
             sectionTitle("Dose event history (${report.events.size})")
             if (report.events.isEmpty()) {
                 textBlock("No resolved dose events in this period.", color = COLOR_SECONDARY)
