@@ -30,7 +30,8 @@ data class ReminderUiState(
     val dose: ScheduledDoseEntity? = null,
     val demoMode: Boolean = false,
     val profileName: String = "",
-    val showProfileLabel: Boolean = false
+    val showProfileLabel: Boolean = false,
+    val defaultSnoozeMinutes: Int = 15
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,14 +63,16 @@ class ReminderViewModel @Inject constructor(
     val uiState: StateFlow<ReminderUiState> = combine(
         doseFlow,
         profileForDoseFlow,
-        prefs.preferences
-    ) { dose, profile, prefsValue ->
+        prefs.preferences,
+        repository.reminderConfig
+    ) { dose, profile, prefsValue, config ->
         ReminderUiState(
             loading = false,
             dose = dose,
             demoMode = prefsValue.demoMode,
             profileName = profile?.name.orEmpty(),
-            showProfileLabel = profile != null && profile.id != prefsValue.activeProfileId
+            showProfileLabel = profile != null && profile.id != prefsValue.activeProfileId,
+            defaultSnoozeMinutes = config.defaultSnoozeMinutes
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReminderUiState())
 

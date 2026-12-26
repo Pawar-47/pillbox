@@ -232,7 +232,7 @@ fun ReminderScreen(
                 ) {
                     ReminderSecondaryButton(
                         icon = Icons.Rounded.Schedule,
-                        label = "Snooze 15 min",
+                        label = "Snooze ${state.defaultSnoozeMinutes} min",
                         onClick = { showSnooze = true },
                         modifier = Modifier.weight(1f)
                     )
@@ -250,6 +250,7 @@ fun ReminderScreen(
 
     if (showSnooze) {
         SnoozePickerDialog(
+            initialMinutes = state.defaultSnoozeMinutes,
             onDismiss = { showSnooze = false },
             onSnooze = { minutes ->
                 showSnooze = false
@@ -322,9 +323,10 @@ private fun ReminderSecondaryButton(
 @Composable
 fun SnoozePickerDialog(
     onDismiss: () -> Unit,
-    onSnooze: (Int) -> Unit
+    onSnooze: (Int) -> Unit,
+    initialMinutes: Int = 15
 ) {
-    var selected by remember { mutableStateOf("15") }
+    var selected by remember(initialMinutes) { mutableStateOf(initialMinutes.toString()) }
     PillboxDialog(
         title = "Snooze for…",
         confirmLabel = "Snooze",

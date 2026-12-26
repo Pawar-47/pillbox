@@ -148,7 +148,7 @@ data class MedicationWithSchedule(
 ) {
     val spec: ScheduleSpec get() = schedule.toSpec()
     val timesMinutes: List<Int> get() = schedule.parsedTimes()
-    val strengthLabel: String get() = "${formatNumber(medication.strength)} ${medication.strengthUnit}".trim()
+    val strengthLabel: String get() = strengthText(medication.strength, medication.strengthUnit)
     val doseLabel: String get() = "${formatNumber(medication.doseAmount)} ${pluralizeUnit(medication.doseAmount, medication.doseUnit)}"
     val isScheduled: Boolean get() = spec.type != ScheduleType.AS_NEEDED
 }
@@ -243,6 +243,10 @@ data class ReportData(
 
 fun formatNumber(value: Double): String =
     if (value == value.toLong().toDouble()) value.toLong().toString() else String.format(java.util.Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
+
+/** Strength text for display; blank when no strength is tracked (for example eye drops). */
+fun strengthText(strength: Double, unit: String): String =
+    if (strength <= 0.0) "" else "${formatNumber(strength)} ${unit.trim()}".trim()
 
 fun pluralizeUnit(amount: Double, unit: String): String {
     val u = unit.trim()

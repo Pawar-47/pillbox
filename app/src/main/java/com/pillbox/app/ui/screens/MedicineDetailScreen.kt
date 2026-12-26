@@ -456,8 +456,12 @@ fun MedicineDetailScreen(
                                                 verticalAlignment = Alignment.Top
                                             ) {
                                                 Column(Modifier.weight(1f)) {
+                                                    val notePart = tx.note
+                                                        ?.takeIf { it.isNotBlank() && !it.equals(tx.type.label, ignoreCase = true) }
+                                                        ?.let { " · $it" }
+                                                        .orEmpty()
                                                     Text(
-                                                        text = tx.type.label + if (!tx.note.isNullOrBlank()) " · ${tx.note}" else "",
+                                                        text = tx.type.label + notePart,
                                                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.sp),
                                                         color = colors.textPrimary
                                                     )

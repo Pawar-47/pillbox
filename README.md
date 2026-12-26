@@ -150,7 +150,11 @@ Requirements: JDK 17, Android SDK 35 (compileSdk/targetSdk 35, minSdk 26).
 ./gradlew testDebugUnitTest      # pure-JVM unit tests
 ```
 
-GitHub Actions (`.github/workflows/android.yml`) runs `assembleDebug testDebugUnitTest` on every push and uploads the debug APK and unit-test report as workflow artifacts.
+GitHub Actions (`.github/workflows/android.yml`) runs `assembleDebug testDebugUnitTest` on every push and uploads the debug APK and unit-test report as workflow artifacts. Every successful `main` build is also attached as **`pillbox-1.0.0-debug.apk`** to the rolling prerelease:
+
+**Download the installable APK:** https://github.com/Pawar-47/pillbox/releases/tag/v1.0.0-debug
+
+The debug APK is debug-signed and installs directly on Android 8.0+ (API 26+). For everyday use, notifications must be allowed and, optionally, exact-alarm access granted from Reminder health.
 
 ### Unit tests
 - `ScheduleEngineTest` — daily, selected weekdays, every X days, cycles, every X hours across midnight, taper step-down, as-needed, window/start/end dates, duplicate-time de-duplication, human-readable summaries.

@@ -685,6 +685,7 @@ fun TodayScreen(
     val pendingSnooze = snoozeTarget
     if (pendingSnooze != null) {
         SnoozePickerDialog(
+            initialMinutes = reminderConfig.defaultSnoozeMinutes,
             onDismiss = { snoozeTarget = null },
             onSnooze = { minutes ->
                 snoozeTarget = null

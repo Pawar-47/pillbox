@@ -267,7 +267,7 @@ class PillboxRepository @Inject constructor(
     ): List<ScheduledDoseEntity> {
         val spec = schedule.toSpec()
         val planned = ScheduleEngine.generate(spec, med.doseAmount, fromDay, toDay, clock.zone())
-        val strengthLabel = "${formatNumber(med.strength)} ${med.strengthUnit}".trim()
+        val strengthLabel = com.pillbox.app.domain.model.strengthText(med.strength, med.strengthUnit)
         return planned.map { plannedDose ->
             ScheduledDoseEntity(
                 occurrenceKey = "${med.id}:${plannedDose.scheduledAt}",
@@ -789,7 +789,7 @@ class PillboxRepository @Inject constructor(
                 doseAmount = med.doseAmount,
                 doseUnit = med.doseUnit,
                 medicationName = med.name,
-                strengthLabel = "${formatNumber(med.strength)} ${med.strengthUnit}".trim(),
+                strengthLabel = com.pillbox.app.domain.model.strengthText(med.strength, med.strengthUnit),
                 instruction = med.instruction,
                 status = DoseStatus.TAKEN,
                 recordedAt = now,
@@ -1024,7 +1024,7 @@ class PillboxRepository @Inject constructor(
             medicationRows.add(
                 ReportMedicationRow(
                     name = med.name,
-                    strengthLabel = "${formatNumber(med.strength)} ${med.strengthUnit}".trim(),
+                    strengthLabel = com.pillbox.app.domain.model.strengthText(med.strength, med.strengthUnit),
                     formLabel = med.form.label,
                     doseLabel = "${formatNumber(med.doseAmount)} ${pluralizeUnit(med.doseAmount, med.doseUnit)}",
                     scheduleText = ScheduleEngine.detail(spec),

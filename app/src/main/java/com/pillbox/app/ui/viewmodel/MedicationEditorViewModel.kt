@@ -246,7 +246,7 @@ class MedicationEditorViewModel @Inject constructor(
             brand = current.brand.trim(),
             form = current.form,
             strength = strengthValue,
-            strengthUnit = if (strengthValue > 0.0) current.strengthUnit.trim() else current.strengthUnit.trim(),
+            strengthUnit = if (strengthValue > 0.0) current.strengthUnit.trim() else "",
             doseAmount = doseValue,
             doseUnit = current.doseUnit.trim(),
             instruction = instruction,

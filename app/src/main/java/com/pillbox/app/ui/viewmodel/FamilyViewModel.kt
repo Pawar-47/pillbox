@@ -105,7 +105,7 @@ class FamilyViewModel @Inject constructor(
             reconciler.reconcile()
             if (activeId == profileId && fallback != null) {
                 prefs.setActiveProfileId(fallback.id)
-                session.unlock(fallback.id)
+                if (fallback.hasPin) session.lock(fallback.id) else session.unlock(fallback.id)
             }
             messenger.show("${target.name} archived")
         }
