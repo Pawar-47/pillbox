@@ -58,8 +58,8 @@ class AppViewModel @Inject constructor(
     private val messenger: AppMessenger
 ) : ViewModel() {
 
-    val preferences: StateFlow<AppPreferences?> = prefs.preferences
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val _preferences = MutableStateFlow<AppPreferences?>(null)
+    val preferences: StateFlow<AppPreferences?> = _preferences.asStateFlow()
 
     val profiles: StateFlow<List<FamilyProfileEntity>> = repository.observeActiveProfiles()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -88,7 +88,12 @@ class AppViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            prefs.preferences.collect { p -> clock.demoMode = p.demoMode }
+            prefs.preferences.collect { p ->
+                // Set the clock before publishing preferences so the first screen composed for a
+                // restored demo session already sees the demo date and fixed time.
+                clock.demoMode = p.demoMode
+                _preferences.value = p
+            }
         }
         refreshSystemStatus()
     }
@@ -181,6 +186,7 @@ class AppViewModel @Inject constructor(
             clock.demoMode = true
             val result = seeder.seed()
             prefs.completeOnboarding(result.hadiProfileId, demoMode = true)
+            clock.demoMode = true
             session.lockAll()
             reconciler.reconcile()
             messenger.show("Demo environment loaded")

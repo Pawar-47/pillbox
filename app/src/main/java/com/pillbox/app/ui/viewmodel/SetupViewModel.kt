@@ -78,6 +78,7 @@ class SetupViewModel @Inject constructor(
                     prefs.setSimplifiedLayout(current.simplifiedLayout)
                     prefs.setLanguage(current.language)
                     prefs.completeOnboarding(result.hadiProfileId, demoMode = true)
+                    clock.demoMode = true
                     session.lockAll()
                     reconciler.reconcile()
                 } else {
@@ -92,6 +93,7 @@ class SetupViewModel @Inject constructor(
                     prefs.setSimplifiedLayout(current.simplifiedLayout)
                     prefs.setLanguage(current.language)
                     prefs.completeOnboarding(ownId, demoMode = false)
+                    clock.demoMode = false
                     session.unlock(ownId)
                     reconciler.reconcile()
                 }

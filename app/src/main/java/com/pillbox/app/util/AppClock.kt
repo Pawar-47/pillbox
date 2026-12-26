@@ -30,8 +30,14 @@ class AppClock @Inject constructor() {
 
     fun todayEpochDay(): Long = today().toEpochDay()
 
+    /** Date used by the optional demo environment (Tuesday, 29 December 2026). */
+    fun todayEpochDayFor(demo: Boolean): Long =
+        if (demo) DEMO_DATE.toEpochDay() else LocalDate.now().toEpochDay()
+
     private fun demoInstant(): Instant =
-        LocalDateTime.of(2026, 12, 29, 12, 30)
-            .atZone(zone())
-            .toInstant()
+        DEMO_DATE.atTime(12, 30).atZone(zone()).toInstant()
+
+    companion object {
+        val DEMO_DATE: LocalDate = LocalDate.of(2026, 12, 29)
+    }
 }

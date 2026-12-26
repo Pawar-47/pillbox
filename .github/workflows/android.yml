@@ -29,12 +29,14 @@ jobs:
         shell: bash
         run: |
           set +e
-          ./gradlew assembleDebug testDebugUnitTest --stacktrace --console=plain > build.log 2>&1
+          ./gradlew assembleDebug testDebugUnitTest --console=plain > build.log 2>&1
           status=$?
           echo "----- compiler errors and failures -----"
-          grep -nE "^e: |error:|FAILED|Compilation error|Caused by:" build.log | head -n 160 || true
-          echo "----- end of gradle output -----"
-          tail -n 25 build.log || true
+          grep -nE "^e: |error:|FAILED|Compilation error" build.log | head -n 220 || true
+          if [ $status -ne 0 ]; then
+            echo "----- final lines -----"
+            tail -n 12 build.log || true
+          fi
           exit $status
 
       - name: Upload debug APK

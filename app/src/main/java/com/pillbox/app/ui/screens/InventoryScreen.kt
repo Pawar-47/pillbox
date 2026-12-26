@@ -202,7 +202,7 @@ private fun InventoryCard(
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = listOf(med.name, med.strengthLabel).filter { it.isNotBlank() }.joinToString(" "),
+                    text = listOf(med.name, bundle.strengthLabel).filter { it.isNotBlank() }.joinToString(" "),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
                     color = colors.textPrimary,
                     maxLines = 2,

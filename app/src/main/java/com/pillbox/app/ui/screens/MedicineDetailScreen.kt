@@ -236,10 +236,10 @@ fun MedicineDetailScreen(
                                     color = colors.textPrimary,
                                     textAlign = TextAlign.Center
                                 )
-                                if (med.strengthLabel.isNotBlank()) {
+                                if (bundle.strengthLabel.isNotBlank()) {
                                     Spacer(Modifier.height(2.dp))
                                     Text(
-                                        text = med.strengthLabel,
+                                        text = bundle.strengthLabel,
                                         style = MaterialTheme.typography.headlineSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 21.sp
@@ -343,7 +343,7 @@ fun MedicineDetailScreen(
                                 PillboxCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)) {
                                     KeyValueRow("Prescribed dose", bundle.doseLabel)
                                     KeyValueRow("Form", med.form.label + if (med.brand.isNotBlank()) " · ${med.brand}" else "")
-                                    KeyValueRow("Strength", med.strengthLabel.ifBlank { "Not specified" })
+                                    KeyValueRow("Strength", bundle.strengthLabel.ifBlank { "Not specified" })
                                     val next = state.nextDose
                                     KeyValueRow(
                                         "Next dose",

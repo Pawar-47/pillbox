@@ -137,8 +137,8 @@ private fun OnboardingWaves(modifier: Modifier = Modifier) {
             path = back,
             brush = Brush.verticalGradient(
                 colors = listOf(colors.waveA.copy(alpha = 0.55f), colors.waveA.copy(alpha = 0.9f)),
-                start = Offset(0f, h * 0.1f),
-                end = Offset(0f, h)
+                startY = h * 0.1f,
+                endY = h
             )
         )
 
@@ -154,8 +154,8 @@ private fun OnboardingWaves(modifier: Modifier = Modifier) {
             path = middle,
             brush = Brush.verticalGradient(
                 colors = listOf(colors.waveB.copy(alpha = 0.75f), colors.waveB),
-                start = Offset(0f, h * 0.35f),
-                end = Offset(0f, h)
+                startY = h * 0.35f,
+                endY = h
             )
         )
 
@@ -171,8 +171,8 @@ private fun OnboardingWaves(modifier: Modifier = Modifier) {
             path = front,
             brush = Brush.verticalGradient(
                 colors = listOf(colors.waveC.copy(alpha = 0.65f), colors.waveC.copy(alpha = 0.95f)),
-                start = Offset(0f, h * 0.65f),
-                end = Offset(0f, h)
+                startY = h * 0.65f,
+                endY = h
             )
         )
     }

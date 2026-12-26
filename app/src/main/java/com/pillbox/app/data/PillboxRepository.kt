@@ -308,7 +308,9 @@ class PillboxRepository @Inject constructor(
     suspend fun ensureFutureOccurrences(now: Long = clock.nowMillis()) {
         val today = Instant.ofEpochMilli(now).atZone(clock.zone()).toLocalDate().toEpochDay()
         val schedules = scheduleDao.getAll().associateBy { it.medicationId }
+        val activeProfileIds = profileDao.getAll().filter { !it.isArchived }.map { it.id }.toSet()
         for (med in medicationDao.getAllActive()) {
+            if (med.profileId !in activeProfileIds) continue
             val schedule = schedules[med.id] ?: continue
             val occurrences = buildOccurrences(med, schedule, today, today + HORIZON_DAYS, now)
             if (occurrences.isNotEmpty()) scheduledDoseDao.insertAllIgnore(occurrences)

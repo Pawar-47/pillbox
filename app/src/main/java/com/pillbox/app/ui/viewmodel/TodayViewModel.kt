@@ -80,6 +80,16 @@ class TodayViewModel @Inject constructor(
 
     private val selectedEpochDay = kotlinx.coroutines.flow.MutableStateFlow(clock.todayEpochDay())
 
+    init {
+        // If the demo environment is loaded or exited while this screen is kept in the back stack,
+        // snap the selected date to the corresponding "today".
+        viewModelScope.launch {
+            prefs.preferences.map { it.demoMode }.distinctUntilChanged().collect { demo ->
+                selectedEpochDay.value = clock.todayEpochDayFor(demo)
+            }
+        }
+    }
+
     private val activeProfileId: Flow<Long?> =
         prefs.preferences.map { it.activeProfileId }.distinctUntilChanged()
 

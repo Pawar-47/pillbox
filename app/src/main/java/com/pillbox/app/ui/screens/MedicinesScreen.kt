@@ -361,7 +361,7 @@ private fun MedicineCard(item: MedicationWithSchedule, onClick: () -> Unit) {
     val med = item.medication
     val balance = item.balance
     val scheduleLabel = ScheduleEngine.describe(item.spec)
-    val subtitle = listOf(med.strengthLabel, item.doseLabel, scheduleLabel)
+    val subtitle = listOf(item.strengthLabel, item.doseLabel, scheduleLabel)
         .filter { it.isNotBlank() }
         .joinToString(" · ")
     val stockLine = when {
