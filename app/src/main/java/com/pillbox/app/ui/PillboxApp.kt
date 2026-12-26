@@ -3,7 +3,9 @@ package com.pillbox.app.ui
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
@@ -184,7 +186,15 @@ private fun PillboxRoot(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = colors.bg,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            // Screens apply their own status-bar padding and pushed screens apply navigation-bar
+            // padding; only the shared bottom bar height should reach the NavHost as inner padding.
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = if (currentTab == null) Modifier.navigationBarsPadding() else Modifier
+                )
+            },
             bottomBar = {
                 if (currentTab != null) {
                     PillboxBottomBar(

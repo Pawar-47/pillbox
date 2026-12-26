@@ -225,7 +225,7 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
                                             )
                                             .clickable(role = Role.Button) { viewModel.selectDay(date) }
                                             .semantics {
-                                                selected = selected
+                                                this.selected = selected
                                                 val statusText = when {
                                                     adherence == null || !adherence.hasDoses -> "no doses recorded"
                                                     adherence.hasMissedOrSkipped -> "${adherence.summary.notTaken} not taken"

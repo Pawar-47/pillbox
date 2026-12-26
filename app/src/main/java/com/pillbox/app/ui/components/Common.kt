@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -630,7 +631,7 @@ fun CircularProgress(
             )
             val sweep = 360f * progress.coerceIn(0f, 1f)
             if (sweep > 0f) {
-                androidx.compose.ui.graphics.drawscope.rotate(-90f) {
+                rotate(-90f) {
                     drawArc(
                         brush = Brush.sweepGradient(listOf(colors.primary, colors.primaryBright, colors.primary)),
                         startAngle = 0f,

@@ -343,10 +343,13 @@ fun TodayScreen(
                             text = when {
                                 state.totalCount == 0 -> "No doses scheduled"
                                 state.remainingCount > 0 -> "${state.remainingCount} remaining"
-                                else -> "All doses taken"
+                                state.takenCount == state.totalCount -> "All doses taken"
+                                else -> "${state.notTakenCount} not taken"
                             },
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
-                            color = colors.textSecondary
+                            color = if (state.totalCount > 0 && state.remainingCount == 0 && state.takenCount < state.totalCount) {
+                                colors.warningText
+                            } else colors.textSecondary
                         )
                         if (state.overdue.isNotEmpty()) {
                             Spacer(Modifier.height(4.dp))
@@ -358,9 +361,13 @@ fun TodayScreen(
                         } else if (state.totalCount > 0 && state.remainingCount == 0) {
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "Great job — today is complete",
+                                text = if (state.takenCount == state.totalCount) {
+                                    "Great job — today is complete"
+                                } else {
+                                    "Doses resolved — not all were taken"
+                                },
                                 style = MaterialTheme.typography.labelMedium,
-                                color = colors.primary
+                                color = if (state.takenCount == state.totalCount) colors.primary else colors.warningText
                             )
                         }
                     }
@@ -459,26 +466,32 @@ fun TodayScreen(
                     }
                 }
             } else if (state.totalCount > 0) {
+                val allTaken = state.takenCount == state.totalCount
                 item(key = "all_done") {
                     PillboxCard(
                         shape = PillboxShapes.cardSmall,
-                        containerColor = colors.surfaceMint,
-                        borderColor = colors.surfaceMintStrong,
+                        containerColor = if (allTaken) colors.surfaceMint else colors.warningContainer,
+                        borderColor = if (allTaken) colors.surfaceMintStrong else colors.warning.copy(alpha = 0.25f),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = colors.primary, modifier = Modifier.size(30.dp))
+                            Icon(
+                                imageVector = if (allTaken) Icons.Rounded.CheckCircle else Icons.Rounded.Warning,
+                                contentDescription = null,
+                                tint = if (allTaken) colors.primary else colors.warningText,
+                                modifier = Modifier.size(30.dp)
+                            )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "All doses taken",
+                                    if (allTaken) "All doses taken" else "Today's doses are resolved",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-                                    color = colors.textPrimary
+                                    color = if (allTaken) colors.textPrimary else colors.warningText
                                 )
                                 Text(
-                                    "You're all caught up for today.",
+                                    if (allTaken) "You're all caught up for today." else "${state.notTakenCount} not taken · ${state.takenCount} taken",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colors.textSecondary
+                                    color = if (allTaken) colors.textSecondary else colors.warningText.copy(alpha = 0.9f)
                                 )
                             }
                         }

@@ -59,6 +59,14 @@ class ReminderViewModel @Inject constructor(
     /** Emits after an action has been recorded so the screen can close or show the next dose. */
     val finished = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+    /**
+     * Undo can be tapped from the global snackbar after this screen has already closed, so it uses
+     * a small scope that outlives this ViewModel's back-stack entry.
+     */
+    private val undoScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate
+    )
+
     fun take() {
         val dose = uiState.value.dose ?: return
         viewModelScope.launch {
@@ -108,7 +116,7 @@ class ReminderViewModel @Inject constructor(
     }
 
     fun undo(occurrenceKey: String) {
-        viewModelScope.launch {
+        undoScope.launch {
             val result = repository.undoLastTaken(occurrenceKey, clock.nowMillis())
             reconciler.reconcile()
             messenger.show(result.message)

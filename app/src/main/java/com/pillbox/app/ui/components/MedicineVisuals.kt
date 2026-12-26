@@ -440,7 +440,7 @@ fun FormGlyph(form: MedForm, tint: Color, modifier: Modifier = Modifier, size: D
                             )
                         }
                     } else {
-                        drawLine(Offset(0f, -h * 0.32f), Offset(0f, h * 0.32f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
+                        drawLine(color = tint, start = Offset(0f, -h * 0.32f), end = Offset(0f, h * 0.32f), strokeWidth = stroke, cap = StrokeCap.Round)
                     }
                 }
             }
@@ -458,7 +458,7 @@ fun FormGlyph(form: MedForm, tint: Color, modifier: Modifier = Modifier, size: D
                         cornerRadius = CornerRadius(w / 2f, w / 2f),
                         style = style
                     )
-                    drawLine(Offset(-w * 0.36f, 0f), Offset(w * 0.36f, 0f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(-w * 0.36f, 0f), end = Offset(w * 0.36f, 0f), strokeWidth = stroke, cap = StrokeCap.Round)
                 }
             }
             MedForm.SYRUP, MedForm.SUSPENSION -> {
@@ -476,7 +476,7 @@ fun FormGlyph(form: MedForm, tint: Color, modifier: Modifier = Modifier, size: D
                     cornerRadius = CornerRadius(s * 0.04f, s * 0.04f),
                     style = style
                 )
-                drawLine(Offset(s * 0.38f, s * 0.52f), Offset(s * 0.62f, s * 0.52f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(color = tint, start = Offset(s * 0.38f, s * 0.52f), end = Offset(s * 0.62f, s * 0.52f), strokeWidth = stroke, cap = StrokeCap.Round)
             }
             MedForm.ORAL_DROPS, MedForm.EYE_DROPS, MedForm.EAR_DROPS -> {
                 val cx = center.x
@@ -504,10 +504,10 @@ fun FormGlyph(form: MedForm, tint: Color, modifier: Modifier = Modifier, size: D
                         cornerRadius = CornerRadius(s * 0.05f, s * 0.05f),
                         style = style
                     )
-                    drawLine(Offset(0f, -s * 0.34f), Offset(0f, -s * 0.46f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
-                    drawLine(Offset(-s * 0.16f, -s * 0.46f), Offset(s * 0.16f, -s * 0.46f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
-                    drawLine(Offset(0f, s * 0.12f), Offset(0f, s * 0.44f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
-                    drawLine(Offset(-s * 0.2f, s * 0.12f), Offset(s * 0.2f, s * 0.12f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(0f, -s * 0.34f), end = Offset(0f, -s * 0.46f), strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(-s * 0.16f, -s * 0.46f), end = Offset(s * 0.16f, -s * 0.46f), strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(0f, s * 0.12f), end = Offset(0f, s * 0.44f), strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(-s * 0.2f, s * 0.12f), end = Offset(s * 0.2f, s * 0.12f), strokeWidth = stroke, cap = StrokeCap.Round)
                 }
             }
             MedForm.INHALER -> {
@@ -538,14 +538,14 @@ fun FormGlyph(form: MedForm, tint: Color, modifier: Modifier = Modifier, size: D
                         cornerRadius = CornerRadius(s * 0.06f, s * 0.06f),
                         style = style
                     )
-                    drawLine(Offset(-s * 0.15f, s * 0.3f), Offset(s * 0.15f, s * 0.3f), color = tint, strokeWidth = stroke * 1.4f, cap = StrokeCap.Round)
-                    drawLine(Offset(0f, -s * 0.4f), Offset(0f, -s * 0.28f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(-s * 0.15f, s * 0.3f), end = Offset(s * 0.15f, s * 0.3f), strokeWidth = stroke * 1.4f, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(0f, -s * 0.4f), end = Offset(0f, -s * 0.28f), strokeWidth = stroke, cap = StrokeCap.Round)
                 }
             }
             MedForm.OTHER -> {
                 drawCircle(color = tint, radius = s * 0.3f, center = center, style = style)
-                drawLine(Offset(center.x - s * 0.14f, center.y), Offset(center.x + s * 0.14f, center.y), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
-                drawLine(Offset(center.x, center.y - s * 0.14f), Offset(center.x, center.y + s * 0.14f), color = tint, strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(color = tint, start = Offset(center.x - s * 0.14f, center.y), end = Offset(center.x + s * 0.14f, center.y), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(color = tint, start = Offset(center.x, center.y - s * 0.14f), end = Offset(center.x, center.y + s * 0.14f), strokeWidth = stroke, cap = StrokeCap.Round)
             }
         }
     }
