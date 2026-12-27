@@ -306,6 +306,7 @@ private fun StepHeading(title: String, subtitle: String) {
 private fun BasicInfoStep(state: EditorFormState, viewModel: MedicationEditorViewModel) {
     val colors = PillboxDesign.colors
     var unitMenuOpen by remember { mutableStateOf(false) }
+    var showBrand by remember { mutableStateOf(state.brand.isNotBlank()) }
     val strengthUnits = listOf("mg", "mcg", "g", "ml", "IU", "%", "units")
     Column {
         LabeledField(
@@ -388,13 +389,25 @@ private fun BasicInfoStep(state: EditorFormState, viewModel: MedicationEditorVie
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 17.sp),
             color = colors.textSecondary
         )
-        Spacer(Modifier.height(16.dp))
-        LabeledField(
-            label = "Brand (optional)",
-            value = state.brand,
-            onValueChange = viewModel::setBrand,
-            placeholder = "Glucophage"
-        )
+        Spacer(Modifier.height(10.dp))
+        if (showBrand) {
+            LabeledField(
+                label = "Brand (optional)",
+                value = state.brand,
+                onValueChange = viewModel::setBrand,
+                placeholder = "Glucophage"
+            )
+        } else {
+            Text(
+                text = "+ Add brand (optional)",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.5.sp),
+                color = colors.primary,
+                modifier = Modifier
+                    .clip(PillboxShapes.inner)
+                    .clickable(role = Role.Button) { showBrand = true }
+                    .padding(horizontal = 4.dp, vertical = 8.dp)
+            )
+        }
     }
 }
 

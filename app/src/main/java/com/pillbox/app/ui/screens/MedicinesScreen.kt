@@ -115,7 +115,7 @@ fun MedicinesScreen(
             ) {
                 Text(
                     text = "Medicines",
-                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = 25.sp),
+                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = 24.sp),
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f)
                 )
@@ -339,7 +339,7 @@ fun MedicinesScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 18.dp)
-                .size(60.dp)
+                .size(56.dp)
                 .shadow(8.dp, CircleShape)
                 .clip(CircleShape)
                 .background(colors.primary)
@@ -350,7 +350,7 @@ fun MedicinesScreen(
                 Icons.Rounded.Add,
                 contentDescription = "Add medication",
                 tint = colors.onPrimary,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
     }

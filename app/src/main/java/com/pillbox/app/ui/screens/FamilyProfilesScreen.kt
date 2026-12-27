@@ -87,12 +87,7 @@ fun FamilyProfilesScreen(
     ) {
         PillboxTopBar(
             title = "Family Profiles",
-            onBack = onBack,
-            actions = {
-                if (state.demoMode) {
-                    PillTag("Demo", modifier = Modifier.padding(end = 12.dp))
-                }
-            }
+            onBack = onBack
         )
 
         when {

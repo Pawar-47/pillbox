@@ -179,7 +179,7 @@ fun GradientPrimaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null
 ) {
-    val height = if (PillboxDesign.simplified) 66.dp else 62.dp
+    val height = if (PillboxDesign.simplified) 62.dp else 58.dp
     Box(
         modifier = modifier
             .fillMaxWidth()

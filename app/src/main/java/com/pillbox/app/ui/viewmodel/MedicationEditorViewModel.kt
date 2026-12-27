@@ -126,6 +126,19 @@ class MedicationEditorViewModel @Inject constructor(
                     )
                 }
             }
+        } else {
+            // The optional demo environment opens the Add Medication form pre-filled with the
+            // reference example (Metformin 500 mg, Tablet, mg) so the sample flow mirrors the
+            // mock-up immediately. Any field can be edited or cleared before saving.
+            viewModelScope.launch {
+                val p = prefs.snapshot()
+                if (p.demoMode) {
+                    val current = _state.value
+                    if (current.name.isEmpty() && current.strength.isEmpty() && current.step == 0) {
+                        _state.value = current.copy(name = "Metformin", strength = "500")
+                    }
+                }
+            }
         }
     }
 

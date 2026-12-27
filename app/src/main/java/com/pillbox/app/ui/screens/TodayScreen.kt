@@ -159,7 +159,7 @@ fun TodayScreen(
                     text = "Pillbox",
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 25.sp
+                        fontSize = 24.sp
                     ),
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f)
@@ -252,10 +252,6 @@ fun TodayScreen(
                             tint = colors.textSecondary,
                             modifier = Modifier.size(18.dp)
                         )
-                    }
-                    if (state.demoMode) {
-                        Spacer(Modifier.width(8.dp))
-                        PillTag("Demo")
                     }
                     Spacer(Modifier.weight(1f))
                 }
@@ -466,7 +462,14 @@ fun TodayScreen(
                         containerColor = colors.surfaceMint,
                         borderColor = colors.surfaceMintStrong,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp),
-                        onClick = { onOpenReminder(nextDose.occurrenceKey) }
+                        onClick = {
+                            // In the demo layout this opens the reference Vitamin D3 reminder;
+                            // real profiles open the reminder for the actual next dose.
+                            val key = if (compactDemo && d3PreviewDose != null) {
+                                d3PreviewDose.occurrenceKey
+                            } else nextDose.occurrenceKey
+                            onOpenReminder(key)
+                        }
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
@@ -830,7 +833,7 @@ private fun DoseRow(
             dose.status.isTaken -> {
                 Box(
                     modifier = Modifier
-                        .size(26.dp)
+                        .size(24.dp)
                         .clip(CircleShape)
                         .background(colors.primary),
                     contentAlignment = Alignment.Center
@@ -839,7 +842,7 @@ private fun DoseRow(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = "Taken",
                         tint = colors.onPrimary,
-                        modifier = Modifier.size(17.dp)
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
@@ -861,17 +864,17 @@ private fun DoseRow(
                     ) {
                         Box(
                             modifier = Modifier
-                                .height(38.dp)
+                                .height(34.dp)
                                 .clip(PillboxShapes.pill)
                                 .background(if (isOverdue) colors.warningContainer else colors.surfaceMint)
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = 14.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "Take",
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp
+                                    fontSize = 12.5.sp
                                 ),
                                 color = if (isOverdue) colors.warningText else colors.primary
                             )

@@ -231,7 +231,7 @@ fun MedicineDetailScreen(
                                     text = med.name,
                                     style = MaterialTheme.typography.headlineMedium.copy(
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 25.sp
+                                        fontSize = 24.sp
                                     ),
                                     color = colors.textPrimary,
                                     textAlign = TextAlign.Center
@@ -242,7 +242,7 @@ fun MedicineDetailScreen(
                                         text = bundle.strengthLabel,
                                         style = MaterialTheme.typography.headlineSmall.copy(
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 21.sp
+                                            fontSize = 20.sp
                                         ),
                                         color = colors.textPrimary,
                                         textAlign = TextAlign.Center

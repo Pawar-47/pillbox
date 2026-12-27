@@ -68,12 +68,12 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.weight(0.2f))
-            AppLogo(size = 86.dp)
+            AppLogo(size = 82.dp)
             Spacer(Modifier.height(20.dp))
             Text(
                 text = "Pillbox",
                 style = MaterialTheme.typography.displayMedium.copy(
-                    fontSize = 34.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.6).sp
                 ),
@@ -86,27 +86,12 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.Lock,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "No account  ·  No ads  ·  Works offline",
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium),
-                    color = colors.primaryDark
-                )
-            }
             Spacer(Modifier.weight(0.42f))
             PrimaryButton(
                 text = "Get started",
                 onClick = onGetStarted
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(44.dp))
         }
     }
 }

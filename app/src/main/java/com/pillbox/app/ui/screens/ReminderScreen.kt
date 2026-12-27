@@ -124,7 +124,7 @@ fun ReminderScreen(
                     imageVector = Icons.Rounded.NotificationsActive,
                     contentDescription = null,
                     tint = BrandColors.ReminderText,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(28.dp)
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -284,7 +284,7 @@ private fun ReminderSecondaryButton(
 ) {
     Row(
         modifier = modifier
-            .height(56.dp)
+            .height(52.dp)
             .clip(PillboxShapes.button)
             .background(BrandColors.ReminderSecondary.copy(alpha = 0.92f))
             .border(1.dp, Color.White.copy(alpha = 0.08f), PillboxShapes.button)
