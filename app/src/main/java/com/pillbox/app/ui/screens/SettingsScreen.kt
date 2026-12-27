@@ -121,40 +121,54 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (demoMode) {
-                item(key = "demo_card") {
-                    PillboxCard(
-                        containerColor = colors.surfaceMint,
-                        borderColor = colors.surfaceMintStrong,
-                        contentPadding = PaddingValues(14.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            PillTag("Demo")
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "Sample environment",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = colors.textPrimary
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Hadi, Ammi and Ahmed and their medicines, stock and history are sample data. Real alarms run only in your own data.",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
-                            color = colors.textSecondary
+                item(key = "mockup_card") {
+                    // Matches the reference Settings panel: one card, six rows, plain coloured icons.
+                    PillboxCard(contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                        SettingsRow(
+                            icon = Icons.Rounded.Notifications,
+                            title = "Reminders",
+                            tint = colors.morning,
+                            onClick = { showReminders = true }
                         )
-                        Spacer(Modifier.height(8.dp))
-                        SoftButton(
-                            text = "Exit demo & start fresh",
-                            onClick = { showExitDemo = true },
-                            modifier = Modifier.fillMaxWidth(),
-                            containerColor = colors.surface,
-                            contentColor = colors.primary,
-                            height = 44.dp
+                        RowDivider()
+                        SettingsRow(
+                            icon = Icons.Rounded.Palette,
+                            title = "Appearance",
+                            tint = colors.warning,
+                            onClick = { showAppearance = true }
+                        )
+                        RowDivider()
+                        SettingsRow(
+                            icon = Icons.Rounded.TextFields,
+                            title = "Text size",
+                            tint = colors.afternoon,
+                            onClick = { showTextSize = true }
+                        )
+                        RowDivider()
+                        SettingsRow(
+                            icon = Icons.Rounded.Security,
+                            title = "Privacy & data",
+                            tint = colors.textPrimary,
+                            onClick = onOpenPrivacy
+                        )
+                        RowDivider()
+                        SettingsRow(
+                            icon = Icons.Rounded.CloudUpload,
+                            title = "Backup & restore",
+                            tint = colors.textPrimary,
+                            onClick = onOpenBackup
+                        )
+                        RowDivider()
+                        SettingsRow(
+                            icon = Icons.Rounded.Info,
+                            title = "About",
+                            subtitle = "Version ${BuildConfig.VERSION_NAME}",
+                            tint = colors.textPrimary,
+                            onClick = { showAbout = true }
                         )
                     }
                 }
-            }
-
+            } else {
             item(key = "label_family") { SettingsLabel("FAMILY & REMINDERS") }
             item(key = "group_family") {
                 PillboxCard(contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
@@ -246,6 +260,7 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
         }
     }
 
@@ -291,6 +306,10 @@ fun SettingsScreen(
             onLoadDemo = {
                 showAbout = false
                 showLoadDemo = true
+            },
+            onExitDemo = {
+                showAbout = false
+                showExitDemo = true
             }
         )
     }
@@ -341,7 +360,7 @@ private fun SettingsLabel(text: String) {
 @Composable
 private fun RowDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(start = 58.dp, end = 8.dp),
+        modifier = Modifier.padding(start = 48.dp, end = 8.dp),
         color = PillboxDesign.colors.divider,
         thickness = 1.dp
     )
@@ -351,41 +370,36 @@ private fun RowDivider() {
 private fun SettingsRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
     tint: Color,
-    tintBg: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    subtitle: String? = null,
+    @Suppress("UNUSED_PARAMETER") tintBg: Color = Color.Transparent
 ) {
     val colors = PillboxDesign.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clip(PillboxShapes.inner)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(PillboxShapes.iconBox)
-                .background(tintBg),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
-        }
-        Spacer(Modifier.width(12.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(15.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
                 color = colors.textPrimary
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                color = colors.textSecondary
-            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                    color = colors.textSecondary
+                )
+            }
         }
         Spacer(Modifier.width(6.dp))
         ChevronRight(tint = colors.textTertiary)
@@ -611,7 +625,12 @@ private fun TextSizeDialog(
 }
 
 @Composable
-private fun AboutDialog(demoMode: Boolean, onDismiss: () -> Unit, onLoadDemo: () -> Unit) {
+private fun AboutDialog(
+    demoMode: Boolean,
+    onDismiss: () -> Unit,
+    onLoadDemo: () -> Unit,
+    onExitDemo: () -> Unit
+) {
     val colors = PillboxDesign.colors
     PillboxDialog(
         title = "About Pillbox",
@@ -649,6 +668,16 @@ private fun AboutDialog(demoMode: Boolean, onDismiss: () -> Unit, onLoadDemo: ()
                     SoftButton(
                         text = "Load clearly-labelled demo data",
                         onClick = onLoadDemo,
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = colors.surfaceAlt,
+                        contentColor = colors.primary,
+                        height = 44.dp
+                    )
+                } else {
+                    Spacer(Modifier.height(12.dp))
+                    SoftButton(
+                        text = "Exit demo & start fresh",
+                        onClick = onExitDemo,
                         modifier = Modifier.fillMaxWidth(),
                         containerColor = colors.surfaceAlt,
                         contentColor = colors.primary,

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
@@ -827,7 +828,7 @@ enum class MainTab(val route: String, val label: String, val icon: ImageVector) 
     TODAY("today", "Today", Icons.Rounded.Home),
     MEDICINES("medicines", "Medicines", Icons.Rounded.Medication),
     HISTORY("history", "History", Icons.Rounded.History),
-    MORE("settings", "More", Icons.Rounded.MoreHoriz)
+    MORE("settings", "More", Icons.Rounded.Menu)
 }
 
 @Composable

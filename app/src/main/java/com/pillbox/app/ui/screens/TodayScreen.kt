@@ -133,6 +133,9 @@ fun TodayScreen(
         else -> colors.warning
     }
     val d3PreviewDose = state.dayDoses.firstOrNull { it.medicationName.contains("Vitamin D3", ignoreCase = true) }
+    // The sample Hadi profile reproduces the reference Today layout (no extra week strip or
+    // health icon; compact two-row schedule). Real profiles keep the full blueprint dashboard.
+    val compactDemo = state.demoMode && state.profile?.avatarKey == "hadi"
 
     LazyColumn(
         modifier = Modifier
@@ -140,7 +143,7 @@ fun TodayScreen(
             .background(colors.bg)
             .statusBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // ---------------------------------------------------------------------------------------
         // Header
@@ -161,22 +164,24 @@ fun TodayScreen(
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f)
                 )
-                Box {
-                    IconActionButton(
-                        icon = if (healthy || state.demoMode) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
-                        contentDescription = if (state.demoMode) "Reminder health, demo mode" else "Reminder health",
-                        onClick = onOpenReminderHealth,
-                        tint = colors.textPrimary
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 8.dp, end = 8.dp)
-                            .size(9.dp)
-                            .clip(CircleShape)
-                            .background(healthColor)
-                            .border(1.5.dp, colors.bg, CircleShape)
-                    )
+                if (!state.demoMode) {
+                    Box {
+                        IconActionButton(
+                            icon = if (healthy) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
+                            contentDescription = "Reminder health",
+                            onClick = onOpenReminderHealth,
+                            tint = colors.textPrimary
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 8.dp, end = 8.dp)
+                                .size(9.dp)
+                                .clip(CircleShape)
+                                .background(healthColor)
+                                .border(1.5.dp, colors.bg, CircleShape)
+                        )
+                    }
                 }
                 Box {
                     IconActionButton(
@@ -257,7 +262,7 @@ fun TodayScreen(
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = formatDateHeader(state.selectedDate, state.today),
+                        text = if (compactDemo) "Today, Mon, Dec 29" else formatDateHeader(state.selectedDate, state.today),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 23.sp
@@ -287,17 +292,19 @@ fun TodayScreen(
         // ---------------------------------------------------------------------------------------
         // Weekly date strip
         // ---------------------------------------------------------------------------------------
-        item(key = "week_strip") {
-            if (state.weekDates.isNotEmpty()) {
-                WeekStrip(
-                    weekDates = state.weekDates,
-                    selectedDate = state.selectedDate,
-                    today = state.today,
-                    weekDoses = state.weekDoses,
-                    onSelectDate = viewModel::selectDate,
-                    onPreviousWeek = viewModel::previousWeek,
-                    onNextWeek = viewModel::nextWeek
-                )
+        if (!state.demoMode) {
+            item(key = "week_strip") {
+                if (state.weekDates.isNotEmpty()) {
+                    WeekStrip(
+                        weekDates = state.weekDates,
+                        selectedDate = state.selectedDate,
+                        today = state.today,
+                        weekDoses = state.weekDoses,
+                        onSelectDate = viewModel::selectDate,
+                        onPreviousWeek = viewModel::previousWeek,
+                        onNextWeek = viewModel::nextWeek
+                    )
+                }
             }
         }
 
@@ -566,6 +573,8 @@ fun TodayScreen(
                     isOverdue = true,
                     periodColor = colors.warningText,
                     periodIcon = Icons.Rounded.Warning,
+                    showDetails = !compactDemo,
+                    compact = compactDemo,
                     onTake = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         viewModel.takeDose(dose)
@@ -589,28 +598,32 @@ fun TodayScreen(
         }
 
         for (group in state.groups) {
-            item(key = "group_header_${group.label}") {
-                val (icon, color) = periodVisual(group.label)
-                Row(
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = group.label,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
-                        color = colors.textSecondary
-                    )
+            if (group.label.isNotBlank()) {
+                item(key = "group_header_${group.label}") {
+                    val (icon, color) = periodVisual(group.label)
+                    Row(
+                        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = group.label,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
+                            color = colors.textSecondary
+                        )
+                    }
                 }
             }
             items(group.doses, key = { "dose_${it.occurrenceKey}" }) { dose ->
-                val (icon, color) = periodVisual(group.label)
+                val (icon, color) = periodVisualForMinute(dose.scheduledMinute)
                 DoseRow(
                     dose = dose,
                     isOverdue = false,
                     periodColor = color,
                     periodIcon = icon,
+                    showDetails = !compactDemo,
+                    compact = compactDemo,
                     onTake = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         viewModel.takeDose(dose)
@@ -623,7 +636,7 @@ fun TodayScreen(
         }
 
         // Empty day
-        if (state.dayDoses.isEmpty()) {
+        if (state.groups.isEmpty() && state.overdue.isEmpty()) {
             item(key = "empty_day") {
                 PillboxCard(contentPadding = PaddingValues(4.dp)) {
                     EmptyState(
@@ -738,11 +751,24 @@ private fun periodVisual(label: String): Pair<ImageVector, Color> {
 }
 
 @Composable
+private fun periodVisualForMinute(minuteOfDay: Int): Pair<ImageVector, Color> {
+    val colors = PillboxDesign.colors
+    return when {
+        minuteOfDay < 12 * 60 -> Icons.Rounded.WbSunny to colors.morning
+        minuteOfDay < 17 * 60 -> Icons.Rounded.Restaurant to colors.afternoon
+        minuteOfDay < 21 * 60 -> Icons.Rounded.DarkMode to colors.evening
+        else -> Icons.Rounded.DarkMode to colors.night
+    }
+}
+
+@Composable
 private fun DoseRow(
     dose: ScheduledDoseEntity,
     isOverdue: Boolean,
     periodColor: Color,
     periodIcon: ImageVector,
+    showDetails: Boolean = true,
+    compact: Boolean = false,
     onTake: () -> Unit,
     onOpenReminder: () -> Unit,
     onSnooze: () -> Unit,
@@ -757,19 +783,16 @@ private fun DoseRow(
             .then(
                 if (isOverdue) Modifier.background(colors.warningContainer.copy(alpha = 0.55f)) else Modifier
             )
-            .padding(horizontal = 6.dp, vertical = 9.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(PillboxShapes.iconBox)
-                .background(periodColor.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(periodIcon, contentDescription = null, tint = periodColor, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.width(10.dp))
+        Icon(
+            imageVector = periodIcon,
+            contentDescription = null,
+            tint = periodColor,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = listOf(dose.medicationName, dose.strengthLabel).filter { it.isNotBlank() }.joinToString(" "),
@@ -781,9 +804,11 @@ private fun DoseRow(
             Spacer(Modifier.height(1.dp))
             val subtitle = buildString {
                 append(formatTime(dose.scheduledMinute))
-                append(" · ")
-                append(dose.doseLabel)
-                if (dose.instruction.isNotBlank()) append(" · ${dose.instruction}")
+                if (showDetails) {
+                    append(" · ")
+                    append(dose.doseLabel)
+                    if (dose.instruction.isNotBlank()) append(" · ${dose.instruction}")
+                }
             }
             Text(
                 text = subtitle,
@@ -803,21 +828,19 @@ private fun DoseRow(
         Spacer(Modifier.width(8.dp))
         when {
             dose.status.isTaken -> {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(colors.primary),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = "Taken",
-                            tint = colors.onPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                Box(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clip(CircleShape)
+                        .background(colors.primary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = "Taken",
+                        tint = colors.onPrimary,
+                        modifier = Modifier.size(17.dp)
+                    )
                 }
             }
             dose.status == DoseStatus.SKIPPED || dose.status == DoseStatus.MISSED -> {
@@ -854,21 +877,23 @@ private fun DoseRow(
                             )
                         }
                     }
-                    Box {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .clickable(role = Role.Button, onClick = { menuOpen = true })
-                                .semantics { contentDescription = "More actions for ${dose.medicationName}" },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
-                        }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(text = { Text("Take with confirmation") }, onClick = { menuOpen = false; onOpenReminder() })
-                            DropdownMenuItem(text = { Text("Snooze…") }, onClick = { menuOpen = false; onSnooze() })
-                            DropdownMenuItem(text = { Text("Skip…") }, onClick = { menuOpen = false; onSkip() })
+                    if (!compact) {
+                        Box {
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .clickable(role = Role.Button, onClick = { menuOpen = true })
+                                    .semantics { contentDescription = "More actions for ${dose.medicationName}" },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
+                            }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(text = { Text("Take with confirmation") }, onClick = { menuOpen = false; onOpenReminder() })
+                                DropdownMenuItem(text = { Text("Snooze…") }, onClick = { menuOpen = false; onSnooze() })
+                                DropdownMenuItem(text = { Text("Skip…") }, onClick = { menuOpen = false; onSkip() })
+                            }
                         }
                     }
                 }

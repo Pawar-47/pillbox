@@ -89,8 +89,8 @@ class DemoDataSeeder @Inject constructor(
                     endEpochDay = null
                 ),
                 trackStock = true,
-                initialQuantity = 31.0,
-                lowStockThreshold = 5.0
+                initialQuantity = 4.0,
+                lowStockThreshold = 1.0
             )
         )
         repository.addMedication(
@@ -110,8 +110,8 @@ class DemoDataSeeder @Inject constructor(
                     endEpochDay = null
                 ),
                 trackStock = true,
-                initialQuantity = 61.0,
-                lowStockThreshold = 10.0
+                initialQuantity = 3.0,
+                lowStockThreshold = 1.0
             )
         )
         repository.addMedication(
@@ -131,8 +131,8 @@ class DemoDataSeeder @Inject constructor(
                     endEpochDay = null
                 ),
                 trackStock = true,
-                initialQuantity = 60.0,
-                lowStockThreshold = 10.0
+                initialQuantity = 1.0,
+                lowStockThreshold = 0.0
             )
         )
 
@@ -154,8 +154,8 @@ class DemoDataSeeder @Inject constructor(
                     endEpochDay = null
                 ),
                 trackStock = true,
-                initialQuantity = 30.0,
-                lowStockThreshold = 5.0
+                initialQuantity = 10.0,
+                lowStockThreshold = 2.0
             )
         )
         repository.addMedication(
@@ -175,8 +175,8 @@ class DemoDataSeeder @Inject constructor(
                     endEpochDay = null
                 ),
                 trackStock = true,
-                initialQuantity = 21.0,
-                lowStockThreshold = 5.0
+                initialQuantity = 8.0,
+                lowStockThreshold = 2.0
             )
         )
         repository.addMedication(
@@ -196,8 +196,8 @@ class DemoDataSeeder @Inject constructor(
                     endEpochDay = null
                 ),
                 trackStock = true,
-                initialQuantity = 10.0,
-                lowStockThreshold = 3.0
+                initialQuantity = 30.0,
+                lowStockThreshold = 5.0
             )
         )
 

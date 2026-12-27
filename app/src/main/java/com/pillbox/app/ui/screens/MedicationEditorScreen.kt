@@ -188,21 +188,29 @@ fun MedicationEditorScreen(
 @Composable
 private fun EditorStepper(currentStep: Int, modifier: Modifier = Modifier) {
     val colors = PillboxDesign.colors
-    val circleSize = 26.dp
+    // The wizard keeps six focused steps, grouped into the three reference stages:
+    // 1 Medicine (basic info, dose, food) · 2 Schedule (schedule, stock) · 3 Review.
+    val stages = listOf("Medicine", "Schedule", "Review")
+    val currentStage = when {
+        currentStep <= 2 -> 0
+        currentStep <= 4 -> 1
+        else -> 2
+    }
+    val circleSize = 28.dp
     Box(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(13.dp)
+                .height(circleSize)
         ) {
-            val count = EDITOR_STEP_LABELS.size
+            val count = stages.size
             val columnWidth = size.width / count
             val y = size.height / 2f
             for (i in 0 until count - 1) {
                 val startX = columnWidth * (i + 0.5f) + circleSize.toPx() * 0.72f
                 val endX = columnWidth * (i + 1.5f) - circleSize.toPx() * 0.72f
                 drawLine(
-                    color = if (i < currentStep) colors.primary else colors.outline,
+                    color = if (i < currentStage) colors.primary.copy(alpha = 0.55f) else colors.outline,
                     start = Offset(startX, y),
                     end = Offset(endX, y),
                     strokeWidth = 2.dp.toPx(),
@@ -211,9 +219,9 @@ private fun EditorStepper(currentStep: Int, modifier: Modifier = Modifier) {
             }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
-            EDITOR_STEP_LABELS.forEachIndexed { index, label ->
-                val completed = index < currentStep
-                val current = index == currentStep
+            stages.forEachIndexed { index, label ->
+                val completed = index < currentStage
+                val current = index == currentStage
                 Column(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -230,34 +238,41 @@ private fun EditorStepper(currentStep: Int, modifier: Modifier = Modifier) {
                                 }
                             )
                             .then(
-                                if (!current && !completed) Modifier.border(1.dp, colors.outline, androidx.compose.foundation.shape.CircleShape) else Modifier
+                                if (!current && !completed) {
+                                    Modifier.border(1.dp, colors.outline, androidx.compose.foundation.shape.CircleShape)
+                                } else Modifier
                             ),
                         contentAlignment = Alignment.Center
                     ) {
                         if (completed) {
-                            Icon(Icons.Rounded.Check, contentDescription = "Completed", tint = colors.primary, modifier = Modifier.size(14.dp))
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = "Completed",
+                                tint = colors.primary,
+                                modifier = Modifier.size(15.dp)
+                            )
                         } else {
                             Text(
                                 text = "${index + 1}",
-                                style = MaterialTheme.typography.labelSmall.copy(
+                                style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.sp
+                                    fontSize = 12.sp
                                 ),
                                 color = if (current) colors.onPrimary else colors.textSecondary
                             )
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(7.dp))
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Medium,
-                            fontSize = 9.5.sp
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.5.sp
                         ),
                         color = when {
                             current -> colors.primary
                             completed -> colors.textSecondary
-                            else -> colors.textTertiary
+                            else -> colors.textPrimary
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -297,15 +312,8 @@ private fun BasicInfoStep(state: EditorFormState, viewModel: MedicationEditorVie
             label = "Medicine Name",
             value = state.name,
             onValueChange = viewModel::setName,
-            placeholder = "e.g. Metformin",
+            placeholder = "Metformin",
             supportingText = if (state.stepError != null && state.name.trim().isEmpty()) state.stepError else null
-        )
-        Spacer(Modifier.height(14.dp))
-        LabeledField(
-            label = "Brand (optional)",
-            value = state.brand,
-            onValueChange = viewModel::setBrand,
-            placeholder = "e.g. Glucophage"
         )
         Spacer(Modifier.height(16.dp))
         Text(
@@ -332,7 +340,7 @@ private fun BasicInfoStep(state: EditorFormState, viewModel: MedicationEditorVie
                 label = "Strength",
                 value = state.strength,
                 onValueChange = viewModel::setStrength,
-                placeholder = "e.g. 500",
+                placeholder = "500",
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f)
             )
@@ -380,6 +388,13 @@ private fun BasicInfoStep(state: EditorFormState, viewModel: MedicationEditorVie
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 17.sp),
             color = colors.textSecondary
         )
+        Spacer(Modifier.height(16.dp))
+        LabeledField(
+            label = "Brand (optional)",
+            value = state.brand,
+            onValueChange = viewModel::setBrand,
+            placeholder = "Glucophage"
+        )
     }
 }
 
@@ -389,20 +404,20 @@ private fun FormOption(form: MedForm, selected: Boolean, onClick: () -> Unit) {
     if (selected) {
         Column(
             modifier = Modifier
-                .width(60.dp)
-                .height(80.dp)
+                .width(54.dp)
+                .height(78.dp)
                 .clip(PillboxShapes.optionCard)
                 .background(colors.primary)
                 .clickable(role = Role.RadioButton, onClick = onClick)
-                .padding(vertical = 8.dp),
+                .padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            FormGlyph(form = form, tint = colors.onPrimary, size = 24.dp)
+            FormGlyph(form = form, tint = colors.onPrimary, size = 23.dp)
             Spacer(Modifier.height(6.dp))
             Text(
                 text = form.chipLabel,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 10.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp),
                 color = colors.onPrimary,
                 maxLines = 1,
                 textAlign = TextAlign.Center
@@ -411,27 +426,27 @@ private fun FormOption(form: MedForm, selected: Boolean, onClick: () -> Unit) {
     } else {
         Column(
             modifier = Modifier
-                .width(60.dp)
-                .height(80.dp)
+                .width(54.dp)
+                .height(78.dp)
                 .clip(PillboxShapes.optionCard)
                 .clickable(role = Role.RadioButton, onClick = onClick)
-                .padding(vertical = 8.dp),
+                .padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
+                    .size(40.dp)
                     .clip(PillboxShapes.iconBox)
                     .background(colors.surfaceAlt),
                 contentAlignment = Alignment.Center
             ) {
-                FormGlyph(form = form, tint = colors.textSecondary, size = 22.dp)
+                FormGlyph(form = form, tint = colors.textSecondary, size = 21.dp)
             }
             Spacer(Modifier.height(6.dp))
             Text(
                 text = form.chipLabel,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 10.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 9.5.sp),
                 color = colors.textSecondary,
                 maxLines = 1,
                 textAlign = TextAlign.Center

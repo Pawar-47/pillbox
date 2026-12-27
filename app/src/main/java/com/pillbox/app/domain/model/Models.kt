@@ -10,24 +10,27 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 enum class MedForm(val label: String, val defaultDoseUnit: String) {
+    // The first five mirror the reference Form row: Tablet, Capsule, Liquid, Injection, Drops.
     TABLET("Tablet", "tablet"),
     CAPSULE("Capsule", "capsule"),
-    HALF_TABLET("Half tablet", "tablet"),
     SYRUP("Syrup", "ml"),
+    INJECTION("Injection", "injection"),
+    EYE_DROPS("Eye drops", "drop"),
+    HALF_TABLET("Half tablet", "tablet"),
     SUSPENSION("Suspension", "ml"),
     ORAL_DROPS("Oral drops", "drop"),
-    EYE_DROPS("Eye drops", "drop"),
     EAR_DROPS("Ear drops", "drop"),
-    INJECTION("Injection", "injection"),
     INHALER("Inhaler", "puff"),
     TOPICAL("Topical", "application"),
     OTHER("Other", "unit");
 
-    /** Short label used in compact UI chips. */
+    /** Short label used in compact UI chips (first five match the mock-up wording). */
     val chipLabel: String
         get() = when (this) {
-            SYRUP, SUSPENSION -> "Liquid"
-            ORAL_DROPS, EYE_DROPS, EAR_DROPS -> "Drops"
+            SYRUP -> "Liquid"
+            EYE_DROPS -> "Drops"
+            ORAL_DROPS -> "Oral drops"
+            EAR_DROPS -> "Ear drops"
             HALF_TABLET -> "Half tab"
             else -> label
         }

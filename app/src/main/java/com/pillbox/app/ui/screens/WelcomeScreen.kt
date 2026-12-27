@@ -106,14 +106,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                 text = "Get started",
                 onClick = onGetStarted
             )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Private by design. Your medication data stays on this device.",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                color = colors.textPrimary.copy(alpha = 0.68f),
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

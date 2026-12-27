@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,6 +66,8 @@ fun ScheduleFormFields(
     val colors = PillboxDesign.colors
     var timePickerIndex by remember { mutableStateOf<Int?>(null) }
     var datePickerTarget by remember { mutableStateOf<String?>(null) }
+    val usesAdvancedType = form.type == ScheduleType.CYCLES || form.type == ScheduleType.TAPER || form.type == ScheduleType.AS_NEEDED
+    var showAdvanced by remember { mutableStateOf(usesAdvancedType) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         PillboxCard(
@@ -104,22 +108,47 @@ fun ScheduleFormFields(
                 onScheduleChange { it.copy(type = ScheduleType.EVERY_X_DAYS) }
             }
             MenuDivider()
-            ScheduleTypeRow("Treatment cycles", form.type == ScheduleType.CYCLES) {
-                onScheduleChange { it.copy(type = ScheduleType.CYCLES) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(PillboxShapes.inner)
+                    .clickable(role = Role.Button) { showAdvanced = !showAdvanced }
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (showAdvanced) "Fewer schedule options" else "More schedule options",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.5.sp),
+                    color = colors.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (showAdvanced) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(20.dp)
+                )
             }
-            MenuDivider()
-            ScheduleTypeRow("Tapering", form.type == ScheduleType.TAPER) {
-                onScheduleChange {
-                    it.copy(
-                        type = ScheduleType.TAPER,
-                        ongoing = false,
-                        endDate = if (it.endDate.isBefore(it.startDate.plusDays(1))) it.startDate.plusDays(27) else it.endDate
-                    )
+            if (showAdvanced) {
+                MenuDivider()
+                ScheduleTypeRow("Treatment cycles", form.type == ScheduleType.CYCLES) {
+                    onScheduleChange { it.copy(type = ScheduleType.CYCLES) }
                 }
-            }
-            MenuDivider()
-            ScheduleTypeRow("As needed", form.type == ScheduleType.AS_NEEDED) {
-                onScheduleChange { it.copy(type = ScheduleType.AS_NEEDED) }
+                MenuDivider()
+                ScheduleTypeRow("Tapering", form.type == ScheduleType.TAPER) {
+                    onScheduleChange {
+                        it.copy(
+                            type = ScheduleType.TAPER,
+                            ongoing = false,
+                            endDate = if (it.endDate.isBefore(it.startDate.plusDays(1))) it.startDate.plusDays(27) else it.endDate
+                        )
+                    }
+                }
+                MenuDivider()
+                ScheduleTypeRow("As needed", form.type == ScheduleType.AS_NEEDED) {
+                    onScheduleChange { it.copy(type = ScheduleType.AS_NEEDED) }
+                }
             }
         }
 

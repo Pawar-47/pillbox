@@ -173,36 +173,35 @@ fun MedicinesScreen(
                 }
             }
 
-            // Current profile (always unmistakable)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 2.dp, bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            // Current profile stays unmistakable in real data; the sample demo mirrors the
+            // reference screen (title, chips, list) without the extra pill row.
+            if (!state.demoMode) {
                 Row(
                     modifier = Modifier
-                        .clip(PillboxShapes.pill)
-                        .background(colors.surface)
-                        .border(1.dp, colors.outline, PillboxShapes.pill)
-                        .clickable(role = Role.Button, onClick = onOpenFamily)
-                        .padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 2.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Avatar(profile = state.profile, size = 26.dp)
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        text = state.profile?.name ?: "Profile",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.textPrimary
-                    )
-                    Spacer(Modifier.width(2.dp))
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Switch profile", tint = colors.textSecondary, modifier = Modifier.size(17.dp))
-                }
-                if (state.demoMode) {
-                    Spacer(Modifier.width(8.dp))
-                    PillTag("Demo")
+                    Row(
+                        modifier = Modifier
+                            .clip(PillboxShapes.pill)
+                            .background(colors.surface)
+                            .border(1.dp, colors.outline, PillboxShapes.pill)
+                            .clickable(role = Role.Button, onClick = onOpenFamily)
+                            .padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(profile = state.profile, size = 26.dp)
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            text = state.profile?.name ?: "Profile",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.textPrimary
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Switch profile", tint = colors.textSecondary, modifier = Modifier.size(17.dp))
+                    }
                 }
             }
 
@@ -242,7 +241,9 @@ fun MedicinesScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MedFilter.entries.forEach { filter ->
+                MedFilter.entries.filter { filter ->
+                    filter != MedFilter.ARCHIVED || (state.counts[MedFilter.ARCHIVED] ?: 0) > 0
+                }.forEach { filter ->
                     val selected = state.filter == filter
                     val count = state.counts[filter] ?: 0
                     Box(
@@ -360,7 +361,12 @@ private fun MedicineCard(item: MedicationWithSchedule, onClick: () -> Unit) {
     val colors = PillboxDesign.colors
     val med = item.medication
     val balance = item.balance
-    val scheduleLabel = ScheduleEngine.describe(item.spec)
+    val scheduleLabel = when {
+        item.spec.type == com.pillbox.app.domain.model.ScheduleType.DAILY -> "Daily"
+        item.spec.type == com.pillbox.app.domain.model.ScheduleType.SELECTED_WEEKDAYS &&
+            (item.spec.weekdaysMask and 0b1111111) == 0b1111111 -> "Daily"
+        else -> ScheduleEngine.describe(item.spec)
+    }
     val subtitle = listOf(item.strengthLabel, item.doseLabel, scheduleLabel)
         .filter { it.isNotBlank() }
         .joinToString(" · ")
@@ -399,27 +405,30 @@ private fun MedicineCard(item: MedicationWithSchedule, onClick: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "$statusLabel · $stockLine",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 11.sp),
-                        color = when {
-                            med.isArchived -> colors.textTertiary
-                            balance?.isLow == true -> colors.warningText
-                            !med.isActive -> colors.warningText
-                            else -> colors.textSecondary
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (med.isArchived) {
-                        Spacer(Modifier.width(6.dp))
-                        PillTag("Archived", containerColor = colors.surfaceAlt, contentColor = colors.textSecondary)
-                    } else if (!med.isActive) {
-                        Spacer(Modifier.width(6.dp))
-                        PillTag("Paused", containerColor = colors.warningContainer, contentColor = colors.warningText)
+                val showStateLine = med.isArchived || !med.isActive || balance?.isLow == true
+                if (showStateLine) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "$statusLabel · $stockLine",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 11.sp),
+                            color = when {
+                                med.isArchived -> colors.textTertiary
+                                balance?.isLow == true -> colors.warningText
+                                !med.isActive -> colors.warningText
+                                else -> colors.textSecondary
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (med.isArchived) {
+                            Spacer(Modifier.width(6.dp))
+                            PillTag("Archived", containerColor = colors.surfaceAlt, contentColor = colors.textSecondary)
+                        } else if (!med.isActive) {
+                            Spacer(Modifier.width(6.dp))
+                            PillTag("Paused", containerColor = colors.warningContainer, contentColor = colors.warningText)
+                        }
                     }
                 }
             }

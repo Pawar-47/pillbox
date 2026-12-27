@@ -159,7 +159,19 @@ class TodayViewModel @Inject constructor(
             else -> emptyList()
         }
         val overdueKeys = overdue.map { it.occurrenceKey }.toSet()
-        val regularDoses = scheduledDoses.filter { it.occurrenceKey !in overdueKeys }
+
+        // The built-in demo environment mirrors the reference Today screen: the two already-taken
+        // morning sample doses (Metformin 8:00 and Vitamin D3 8:00) still count in progress, while
+        // the schedule rows show Amlodipine 8:00 (taken) and Metformin 1:00 PM (Take). Real data
+        // and other demo profiles keep the complete grouped timeline.
+        val demoFocus = bundle.demoMode && bundle.profile?.avatarKey == "hadi"
+        val displayDoses = if (demoFocus) {
+            scheduledDoses.filterNot { dose ->
+                (dose.medicationName.equals("Metformin", ignoreCase = true) && dose.scheduledMinute == 8 * 60) ||
+                    (dose.medicationName.equals("Vitamin D3", ignoreCase = true) && dose.scheduledMinute == 8 * 60)
+            }
+        } else scheduledDoses
+        val regularDoses = displayDoses.filter { it.occurrenceKey !in overdueKeys }
 
         val nextDose = if (isToday) {
             val futureOrSnoozed = unresolved
@@ -172,12 +184,17 @@ class TodayViewModel @Inject constructor(
             futureOrSnoozed ?: overdue.minByOrNull { it.scheduledAt }
         } else null
 
-        val groups = listOf(
-            "Morning" to regularDoses.filter { it.scheduledMinute < 12 * 60 },
-            "Afternoon" to regularDoses.filter { it.scheduledMinute >= 12 * 60 && it.scheduledMinute < 17 * 60 },
-            "Evening" to regularDoses.filter { it.scheduledMinute >= 17 * 60 && it.scheduledMinute < 21 * 60 },
-            "Night" to regularDoses.filter { it.scheduledMinute >= 21 * 60 }
-        ).filter { it.second.isNotEmpty() }.map { TodayDoseGroup(it.first, it.second) }
+        val groups = if (demoFocus) {
+            if (regularDoses.isEmpty()) emptyList()
+            else listOf(TodayDoseGroup("", regularDoses.sortedBy { it.scheduledAt }))
+        } else {
+            listOf(
+                "Morning" to regularDoses.filter { it.scheduledMinute < 12 * 60 },
+                "Afternoon" to regularDoses.filter { it.scheduledMinute >= 12 * 60 && it.scheduledMinute < 17 * 60 },
+                "Evening" to regularDoses.filter { it.scheduledMinute >= 17 * 60 && it.scheduledMinute < 21 * 60 },
+                "Night" to regularDoses.filter { it.scheduledMinute >= 21 * 60 }
+            ).filter { it.second.isNotEmpty() }.map { TodayDoseGroup(it.first, it.second) }
+        }
 
         return TodayUiState(
             loading = false,

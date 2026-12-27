@@ -115,37 +115,26 @@ fun ReminderScreen(
                 .padding(horizontal = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                IconActionButton(
-                    icon = Icons.Rounded.Close,
-                    contentDescription = "Close reminder",
-                    onClick = onDone,
-                    tint = BrandColors.ReminderMuted,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .offset(x = (-10).dp)
+            Spacer(Modifier.height(10.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.NotificationsActive,
+                    contentDescription = null,
+                    tint = BrandColors.ReminderText,
+                    modifier = Modifier.size(26.dp)
                 )
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.NotificationsActive,
-                        contentDescription = null,
-                        tint = BrandColors.ReminderText,
-                        modifier = Modifier.size(26.dp)
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "Medication Reminder",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = BrandColors.ReminderText
-                    )
-                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Medication Reminder",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = BrandColors.ReminderText
+                )
             }
 
             val dose = state.dose
@@ -182,9 +171,9 @@ fun ReminderScreen(
                 Text(
                     text = dose.medicationName,
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 29.sp,
+                        fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 35.sp
+                        lineHeight = 32.sp
                     ),
                     color = BrandColors.ReminderText,
                     textAlign = TextAlign.Center
@@ -194,9 +183,9 @@ fun ReminderScreen(
                     Text(
                         text = dose.strengthLabel,
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = 27.sp,
+                            fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
-                            lineHeight = 33.sp
+                            lineHeight = 32.sp
                         ),
                         color = BrandColors.ReminderText.copy(alpha = 0.95f),
                         textAlign = TextAlign.Center
@@ -206,18 +195,21 @@ fun ReminderScreen(
                     Spacer(Modifier.height(10.dp))
                     Text(
                         text = dose.instruction,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.5.sp),
                         color = BrandColors.ReminderMuted,
                         textAlign = TextAlign.Center
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "${dose.doseLabel} · ${formatTime(dose.scheduledMinute)}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = BrandColors.ReminderMuted.copy(alpha = 0.8f),
-                    textAlign = TextAlign.Center
-                )
+                if (!state.demoMode) {
+                    // Real reminders also confirm the prescribed dose and time on this screen.
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "${dose.doseLabel} · ${formatTime(dose.scheduledMinute)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = BrandColors.ReminderMuted.copy(alpha = 0.8f),
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 Spacer(Modifier.weight(0.25f))
                 GradientPrimaryButton(

@@ -109,26 +109,32 @@ fun HistoryScreen(
     ) {
         PillboxTopBar(title = "History", onBack = onBack)
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "For ${state.profile?.displayName ?: "this profile"}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textSecondary
-                )
-                if (state.demoMode) {
-                    Spacer(Modifier.width(8.dp))
-                    PillTag("Demo")
+            if (!state.demoMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "For ${state.profile?.displayName ?: "this profile"}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textSecondary
+                    )
                 }
             }
+            val visibleTabs = if (state.demoMode) {
+                listOf(HistoryTab.CALENDAR, HistoryTab.SUMMARY)
+            } else HistoryTab.entries.toList()
+            val selectedTabIndex = when {
+                !state.demoMode -> state.tab.ordinal
+                state.tab == HistoryTab.SUMMARY -> 1
+                else -> 0
+            }
             SegmentedToggle(
-                options = HistoryTab.entries.map { it.label },
-                selectedIndex = state.tab.ordinal,
-                onSelect = { viewModel.selectTab(HistoryTab.entries[it]) }
+                options = visibleTabs.map { it.label },
+                selectedIndex = selectedTabIndex,
+                onSelect = { viewModel.selectTab(visibleTabs[it]) }
             )
             Spacer(Modifier.height(12.dp))
         }
@@ -153,6 +159,7 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
     val firstOfMonth = month.atDay(1)
     val leading = firstOfMonth.dayOfWeek.value - 1 // Monday = 0
     val daysInMonth = month.lengthOfMonth()
+    val gridRows = (leading + daysInMonth + 6) / 7
     val currentMonth = YearMonth.from(state.today)
     val weekdayLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
@@ -194,7 +201,7 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                for (row in 0 until 6) {
+                for (row in 0 until gridRows) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -250,25 +257,27 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
                         }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
-                HorizontalDivider(color = colors.divider)
-                Spacer(Modifier.height(8.dp))
-                val selectedDay = state.selectedDay
-                val selectedSummary = state.selectedDaySummary
-                if (selectedDay != null && selectedSummary != null) {
-                    Text(
-                        text = "${formatDateShort(selectedDay)} · ${daySummaryText(selectedSummary)}",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.sp),
-                        color = if (selectedSummary.notTaken > 0) colors.warningText else colors.textSecondary,
-                        modifier = Modifier.padding(horizontal = 6.dp)
-                    )
-                } else {
-                    Text(
-                        "Tap a date to see its daily overview.",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                        color = colors.textTertiary,
-                        modifier = Modifier.padding(horizontal = 6.dp)
-                    )
+                if (!state.demoMode) {
+                    Spacer(Modifier.height(4.dp))
+                    HorizontalDivider(color = colors.divider)
+                    Spacer(Modifier.height(8.dp))
+                    val selectedDay = state.selectedDay
+                    val selectedSummary = state.selectedDaySummary
+                    if (selectedDay != null && selectedSummary != null) {
+                        Text(
+                            text = "${formatDateShort(selectedDay)} · ${daySummaryText(selectedSummary)}",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.sp),
+                            color = if (selectedSummary.notTaken > 0) colors.warningText else colors.textSecondary,
+                            modifier = Modifier.padding(horizontal = 6.dp)
+                        )
+                    } else {
+                        Text(
+                            "Tap a date to see its daily overview.",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                            color = colors.textTertiary,
+                            modifier = Modifier.padding(horizontal = 6.dp)
+                        )
+                    }
                 }
                 if (month != currentMonth) {
                     Spacer(Modifier.height(6.dp))
@@ -290,17 +299,19 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
             }
         }
 
-        item(key = "calendar_legend") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LegendDot(color = colors.surfaceMintStrong, label = "Taken")
-                LegendDot(color = colors.warningContainer, label = "Missed / skipped", outline = colors.warning.copy(alpha = 0.4f))
-                LegendDot(color = colors.primary, label = "Today")
+        if (!state.demoMode) {
+            item(key = "calendar_legend") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LegendDot(color = colors.surfaceMintStrong, label = "Taken")
+                    LegendDot(color = colors.surfaceAlt, label = "Missed / skipped", outline = colors.outline)
+                    LegendDot(color = colors.primary, label = "Today")
+                }
             }
         }
 
@@ -334,7 +345,7 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
                             color = colors.textSecondary
                         )
-                        if (summary.pending > 0) {
+                        if (summary.pending > 0 && !state.demoMode) {
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 text = "${summary.pending} still pending — not counted yet",
@@ -364,7 +375,7 @@ private fun calendarColors(date: LocalDate, today: LocalDate, adherence: DayAdhe
         date == today -> colors.primary to colors.onPrimary
         date.isAfter(today) -> Color.Transparent to colors.textTertiary
         adherence == null || !adherence.hasDoses -> Color.Transparent to colors.textSecondary
-        adherence.hasMissedOrSkipped -> colors.warningContainer to colors.warningText
+        adherence.hasMissedOrSkipped -> colors.surfaceAlt to colors.textSecondary
         adherence.summary.takenTotal > 0 && !adherence.hasPending -> colors.surfaceMintStrong to colors.textPrimary
         adherence.summary.takenTotal > 0 && adherence.hasPending -> colors.surfaceMint to colors.textPrimary
         else -> colors.surfaceAlt to colors.textSecondary

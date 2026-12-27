@@ -85,22 +85,15 @@ fun FamilyProfilesScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        PillboxTopBar(title = "Family Profiles", onBack = onBack)
-
-        if (state.demoMode) {
-            Row(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PillTag("Demo")
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "Sample family profiles. Real profiles you add are yours alone.",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                    color = colors.textSecondary
-                )
+        PillboxTopBar(
+            title = "Family Profiles",
+            onBack = onBack,
+            actions = {
+                if (state.demoMode) {
+                    PillTag("Demo", modifier = Modifier.padding(end = 12.dp))
+                }
             }
-        }
+        )
 
         when {
             state.loading -> {
@@ -117,6 +110,7 @@ fun FamilyProfilesScreen(
                     items(state.summaries, key = { it.profile.id }) { summary ->
                         ProfileCard(
                             summary = summary,
+                            showEdit = !state.demoMode,
                             onSelect = {
                                 val profile = summary.profile
                                 if (!summary.isSelected) {
@@ -242,6 +236,7 @@ fun FamilyProfilesScreen(
 @Composable
 private fun ProfileCard(
     summary: ProfileSummary,
+    showEdit: Boolean,
     onSelect: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -276,17 +271,19 @@ private fun ProfileCard(
                     }
                 }
             }
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onEdit)
-                    .semantics { contentDescription = "Edit ${profile.name}" },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.Edit, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            if (showEdit) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onEdit)
+                        .semantics { contentDescription = "Edit ${profile.name}" },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.Edit, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(2.dp))
             }
-            Spacer(Modifier.width(2.dp))
             if (summary.isSelected) {
                 Box(
                     modifier = Modifier

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
@@ -202,6 +203,12 @@ private fun PillboxRoot(
         else -> null
     }
 
+    // The reference screens show the four-tab bar on Today only. The clearly-labelled demo
+    // environment mirrors that (Medicines, History and Settings are full-screen with a back arrow
+    // or system back); real data keeps the persistent primary navigation between all four tabs.
+    val showFullBottomBar = currentTab != null && (!prefs.demoMode || currentTab == MainTab.TODAY)
+    val reserveBottomInset = currentTab != null && !showFullBottomBar
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -220,11 +227,22 @@ private fun PillboxRoot(
                 )
             },
             bottomBar = {
-                if (currentTab != null) {
-                    PillboxBottomBar(
-                        currentTab = currentTab,
-                        onSelect = { tab -> navController.navigateTopLevel(tab) }
-                    )
+                when {
+                    showFullBottomBar && currentTab != null -> {
+                        PillboxBottomBar(
+                            currentTab = currentTab,
+                            onSelect = { tab -> navController.navigateTopLevel(tab) }
+                        )
+                    }
+                    reserveBottomInset -> {
+                        // Keeps content and the Medicines FAB above the gesture bar while the
+                        // bottom navigation itself stays hidden in the demo layout.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                        )
+                    }
                 }
             }
         ) { innerPadding ->
