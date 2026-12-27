@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Medication
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -827,7 +828,7 @@ fun DatePickerDialogCompat(
 enum class MainTab(val route: String, val label: String, val icon: ImageVector) {
     TODAY("today", "Today", Icons.Rounded.Home),
     MEDICINES("medicines", "Medicines", Icons.Rounded.Medication),
-    HISTORY("history", "History", Icons.Rounded.History),
+    HISTORY("history", "History", Icons.Rounded.IosShare),
     MORE("settings", "More", Icons.Rounded.Menu)
 }
 

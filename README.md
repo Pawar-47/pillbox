@@ -9,7 +9,7 @@ The visual language follows the ten-panel Pillbox mock-up (emerald + mint calm p
 ## What is implemented
 
 ### Daily dashboard (Today)
-- Profile selector chip with clearly labelled **Demo** tag in the demo environment and a reminder-health indicator dot. In real mode an amber **Reminders need attention** card appears whenever notifications, the reminder channel, the global reminder switch or exact-alarm access needs action, and opens Reminder health.
+- Profile selector chip in the reference position. In the demo environment the Today screen mirrors the mock-up: no week strip or extra header icons, two schedule rows, and a compact Hadi sample profile. In real data the chip is joined by a reminder-health indicator dot, weekly date strip and grouped timeline; an amber **Reminders need attention** card appears whenever notifications, the reminder channel, the global reminder switch or exact-alarm access needs action, and opens Reminder health.
 - Selected-date heading, weekly date strip (previous/next week, today shortcut, dose dots, TalkBack descriptions).
 - Progress ring with **taken / remaining / overdue** counts derived from real scheduled occurrences.
 - Next-dose card (or "all doses taken" state) that opens the dark reminder / confirmation screen.
@@ -74,7 +74,7 @@ Saving a change rebuilds only unresolved **future** occurrences. Past and resolv
 - **Settings**: Family profiles, Reminders (global switch, default snooze, undo window, missed-after window, sound, vibration, channel settings), Reminder health, Appearance (System / Light / Dark, simplified layout), Text size (Small / Default / Large / XL), Privacy & data, Backup & restore, About.
 - Light and dark themes, font scaling that multiplies with Android's system font scale, simplified layout (larger buttons and type), 48 dp touch targets, TalkBack descriptions, explicit action labels, RTL-ready layout.
 - **Privacy**: strict local-first; **no `INTERNET` permission**; no analytics, ads or tracking SDKs; backup/restore uses passphrase-encrypted files (AES-256-GCM, PBKDF2-HMAC-SHA256) handled through Android's document picker; Erase all data resets the app.
-- **Demo environment**: optional, visibly labelled **Demo** on Today, profile lists, History, Inventory, Reminder health and Settings. Uses a fixed demo clock (Tuesday 29 December 2026, 12:30 PM) and sample profiles Hadi, Ammi and Ahmed so the mock-up state is deterministic: 3 of 4 doses taken today (75%), next dose Metformin 1:00 PM, December adherence 27 taken / 2 missed (93%). Real alarms run only in real data. Demo can be loaded from About or exited from Settings.
+- **Demo environment**: optional, chosen on first-time setup via **Explore demo** and labelled as demo in setup, About, Inventory, Reminder health, the Reminder preview menu and exit confirmations. It uses a fixed demo clock (29 December 2026, 12:30 PM) and sample profiles Hadi, Ammi and Ahmed so the reference state is deterministic: 3 of 4 doses taken today (75%), two visible schedule rows (Amlodipine 8:00 taken, Metformin 1:00 PM Take), next dose Metformin 1:00 PM, Vitamin D3 1000 IU reminder screen, December adherence 27 taken / 2 missed (93%), and sample stock totals of 24 / 18 / 30 units. Demo panels mirror the ten reference panels as a ditto copy; blueprint extras (week strip, health icon, grouped timeline, three-tab History, grouped Settings, edit pencil, etc.) are used for real profiles. Real alarms run only in real data. Demo can be loaded from About and exited from Settings → About → Exit demo & start fresh.
 
 ---
 

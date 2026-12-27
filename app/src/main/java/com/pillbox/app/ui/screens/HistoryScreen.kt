@@ -162,6 +162,9 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
     val gridRows = (leading + daysInMonth + 6) / 7
     val currentMonth = YearMonth.from(state.today)
     val weekdayLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    // In the demo layout the inline daily-summary line is hidden for reference parity; tapping a
+    // date opens the same day overview in a compact dialog instead so the calendar stays usable.
+    var detailDay by remember { mutableStateOf<LocalDate?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -230,7 +233,10 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
                                                 if (selected && !isToday) Modifier.border(1.5.dp, colors.primary, PillboxShapes.calendarDay)
                                                 else Modifier
                                             )
-                                            .clickable(role = Role.Button) { viewModel.selectDay(date) }
+                                            .clickable(role = Role.Button) {
+                                                viewModel.selectDay(date)
+                                                if (state.demoMode) detailDay = date
+                                            }
                                             .semantics {
                                                 this.selected = selected
                                                 val statusText = when {
@@ -365,6 +371,32 @@ private fun CalendarTab(state: HistoryUiState, viewModel: HistoryViewModel) {
                 }
             }
         }
+    }
+
+    val openDay = detailDay
+    if (state.demoMode && openDay != null) {
+        val dayDoses = state.monthDoses
+            .filter { it.scheduledEpochDay == openDay.toEpochDay() && !it.occurrenceKey.startsWith("prn:") }
+            .sortedBy { it.scheduledMinute }
+        val daySummary = AdherenceCalculator.summarize(dayDoses)
+        PillboxDialog(
+            title = formatDateShort(openDay),
+            message = if (dayDoses.isEmpty()) "No doses recorded for this day." else daySummaryText(daySummary),
+            confirmLabel = "Close",
+            showDismiss = false,
+            onConfirm = { detailDay = null },
+            onDismiss = { detailDay = null },
+            content = {
+                dayDoses.forEach { dose ->
+                    val name = listOf(dose.medicationName, dose.strengthLabel).filter { it.isNotBlank() }.joinToString(" ")
+                    Text(
+                        text = "${formatTime(dose.scheduledMinute)} · $name — ${dose.status.label}",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                        color = colors.textPrimary
+                    )
+                }
+            }
+        )
     }
 }
 
