@@ -24,6 +24,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore stable debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: pillbox-debug-keystore-v1
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
