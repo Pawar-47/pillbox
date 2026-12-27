@@ -62,13 +62,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk pillbox-1.0.0-debug.apk
-          if gh release view v1.0.0-debug >/dev/null 2>&1; then
-            gh release upload v1.0.0-debug pillbox-1.0.0-debug.apk --clobber
+          cp app/build/outputs/apk/debug/app-debug.apk pillbox-1.0.0-ditto-debug.apk
+          if gh release view v1.0.0-ditto-debug >/dev/null 2>&1; then
+            gh release upload v1.0.0-ditto-debug pillbox-1.0.0-ditto-debug.apk --clobber
           else
-            gh release create v1.0.0-debug pillbox-1.0.0-debug.apk \
+            gh release create v1.0.0-ditto-debug pillbox-1.0.0-ditto-debug.apk \
               --target "$GITHUB_SHA" \
-              --title "Pillbox 1.0.0 (debug APK)" \
-              --notes "Automated debug-signed build of Pillbox from the main branch. Installable directly on Android 8.0+ (API 26+). Grant notifications and (optionally) exact alarms from Reminder health to receive reminders. Source and docs: https://github.com/Pawar-47/pillbox" \
+              --title "Pillbox 1.0.0 — Reference parity (debug APK)" \
+              --notes "Debug-signed build (versionCode 2) with the demo environment aligned as a ditto copy of the ten-panel reference image, plus all real-data features. Installable directly on Android 8.0+ (API 26+). Choose Explore demo on setup. Source and docs: https://github.com/Pawar-47/pillbox" \
               --prerelease
           fi
